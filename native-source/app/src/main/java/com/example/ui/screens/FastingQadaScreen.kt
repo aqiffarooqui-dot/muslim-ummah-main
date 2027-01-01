@@ -18,8 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @Composable
@@ -216,7 +214,7 @@ private fun QadaCounterItem(
         ) {
             Column {
                 Text(text = name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(text = arabic, style = MaterialTheme.typography.bodySmall, color = EmeraldPrimary)
+                Text(text = arabic, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
