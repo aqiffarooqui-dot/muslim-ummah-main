@@ -91,7 +91,7 @@ export default function AboutScreen({ onBack }: AboutScreenProps) {
 
           <View style={styles.versionPill}>
             <Ionicons name="phone-portrait-outline" size={14} color="#AAB4AD" />
-            <Text style={styles.versionText}>Version 1.0.0</Text>
+            <Text style={styles.versionText}>Version 1.0.4-beta.1</Text>
           </View>
         </View>
 
