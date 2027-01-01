@@ -198,7 +198,7 @@ fun RamadanScreen(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${completedFasts.size} of 30 fasts marked complete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     LinearProgressIndicator(
-                        progress = { completedFasts.size / 30f },
+                        progress = completedFasts.size / 30f,
                         modifier = Modifier.fillMaxWidth()
                     )
                     schedule.forEach { day ->
