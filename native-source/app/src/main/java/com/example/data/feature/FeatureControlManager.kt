@@ -60,7 +60,7 @@ object FeatureControlManager {
 
     fun publish(featureId: String, status: FeatureStatus, onResult: (Result<Unit>) -> Unit) {
         val user = FirebaseAuth.getInstance().currentUser
-        if (user?.email.equals(OWNER_EMAIL, ignoreCase = true).not() || user?.isEmailVerified != true) {
+        if (!user?.email.equals(OWNER_EMAIL, ignoreCase = true) || user?.isEmailVerified != true) {
             onResult(Result.failure(IllegalAccessException("Only the verified owner account can manage app features.")))
             return
         }
@@ -68,19 +68,42 @@ object FeatureControlManager {
             onResult(Result.failure(IllegalArgumentException("Unknown feature: $featureId")))
             return
         }
-        firestore.collection("configuration").document("feature_flags")
-            .set(
-                mapOf(
-                    "statuses" to mapOf(featureId to status.name),
-                    "updatedBy" to OWNER_EMAIL,
-                    "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-                ),
-                com.google.firebase.firestore.SetOptions.merge()
-            )
-            .addOnSuccessListener {
-                _features.value = _features.value.map { if (it.id == featureId) it.copy(status = status) else it }
-                onResult(Result.success(Unit))
+
+        // Refresh the Firebase ID token before a privileged write so Firestore
+        // evaluates the latest verified-email claim instead of a stale session token.
+        user.getIdToken(true)
+            .addOnSuccessListener { tokenResult ->
+                val tokenEmail = tokenResult.claims["email"]?.toString()
+                val emailVerified = tokenResult.claims["email_verified"] as? Boolean ?: false
+                if (!tokenEmail.equals(OWNER_EMAIL, ignoreCase = true) || !emailVerified) {
+                    onResult(Result.failure(IllegalAccessException(
+                        "Owner verification is missing from the refreshed Firebase token. Sign out and sign in again with the verified owner Google account."
+                    )))
+                    return@addOnSuccessListener
+                }
+
+                firestore.collection("configuration").document("feature_flags")
+                    .set(
+                        mapOf(
+                            "statuses" to mapOf(featureId to status.name),
+                            "updatedBy" to OWNER_EMAIL,
+                            "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+                        ),
+                        com.google.firebase.firestore.SetOptions.merge()
+                    )
+                    .addOnSuccessListener {
+                        _features.value = _features.value.map { if (it.id == featureId) it.copy(status = status) else it }
+                        onResult(Result.success(Unit))
+                    }
+                    .addOnFailureListener { error ->
+                        Log.e("FeatureControlManager", "Feature flag write failed for $featureId: ${error.message}", error)
+                        onResult(Result.failure(error))
+                    }
             }
-            .addOnFailureListener { onResult(Result.failure(it)) }
+            .addOnFailureListener { error ->
+                Log.e("FeatureControlManager", "Could not refresh owner auth token: ${error.message}", error)
+                onResult(Result.failure(error))
+            }
     }
+}
 }
