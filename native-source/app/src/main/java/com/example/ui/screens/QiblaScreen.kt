@@ -393,6 +393,16 @@ fun QiblaScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Text(
+                            text = when (uiState.compassAccuracy) {
+                                3 -> "High accuracy"
+                                2 -> "Medium accuracy"
+                                1 -> "Low • calibrate"
+                                else -> "Calibrating sensor"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (uiState.compassAccuracy <= 1) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
 
                     Box(
