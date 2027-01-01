@@ -49,7 +49,7 @@ fun UpdateDialog(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "App Update Available",
+                        text = if (updateInfo.isPreview) "Private Preview Available" else "App Update Available",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -69,7 +69,10 @@ fun UpdateDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "A new official release of Muslim Ummah is available with improvements, accuracy enhancements, and bug fixes.",
+                    text = if (updateInfo.isPreview)
+                        "This beta update is private and visible only to the verified owner account. Install and test it before releasing it to everyone from Admin Panel."
+                    else
+                        "A new official release of Muslim Ummah is available with improvements, accuracy enhancements, and bug fixes.",
                     style = MaterialTheme.typography.bodyMedium,
                     lineHeight = 20.sp
                 )
