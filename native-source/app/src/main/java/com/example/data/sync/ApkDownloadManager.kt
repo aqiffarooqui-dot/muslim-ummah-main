@@ -29,7 +29,7 @@ object ApkDownloadManager {
         return id
     }
 
-    fun installPendingUpdate(context: Context): Boolean {
+    fun installPendingUpdate(context: Context, requestPermission: Boolean = true): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val id = prefs.getLong(KEY_DOWNLOAD_ID, -1L)
         if (id < 0L) return false
