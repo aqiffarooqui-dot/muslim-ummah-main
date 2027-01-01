@@ -32,8 +32,6 @@ import com.example.data.model.JuristicMethod
 import com.example.data.model.PrayerCalculator
 import com.example.data.model.QuranTranslationLanguage
 import com.example.ui.theme.AppThemeType
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import com.example.BuildConfig
 import com.example.data.sync.AppUpdateManager
@@ -249,7 +247,7 @@ fun SettingsScreen(
 
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (uiState.isPremium) GoldSecondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
+                            color = if (uiState.isPremium) MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = if (uiState.isPremium) "👑 PRO ACTIVE" else "FREE TIER",
@@ -552,7 +550,7 @@ fun SettingsScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(46.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -581,7 +579,7 @@ fun SettingsScreen(
                             Text(
                                 text = "Status: ${user?.planType ?: "Free"} • Cloud Sync Active",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -786,7 +784,7 @@ fun SettingsScreen(
             onDismissRequest = { showAboutDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Default.Mosque, contentDescription = null, tint = GoldSecondary)
+                    Icon(imageVector = Icons.Default.Mosque, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "About Muslim Ummah",
@@ -805,14 +803,14 @@ fun SettingsScreen(
                     item {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = EmeraldPrimary.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
                                     text = "Developer",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = EmeraldPrimary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
@@ -917,7 +915,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingsCategoryHeader(title: String, icon: ImageVector) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(imageVector = icon, contentDescription = title, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
+        Icon(imageVector = icon, contentDescription = title, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
