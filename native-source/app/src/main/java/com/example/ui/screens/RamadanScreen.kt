@@ -232,18 +232,28 @@ fun RamadanScreen(
                         progress = completedFasts.size / 30f,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    schedule.forEach { day ->
-                        val key = day.date.toString()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = key in completedFasts,
-                                onCheckedChange = { checked ->
-                                    if (checked) completedFasts.add(key) else completedFasts.remove(key)
-                                    prefs.edit().putStringSet("completed_fasts", completedFasts.toSet()).apply()
-                                }
-                            )
-                            Text("Day ${day.dayNumber} • ${day.date.format(dateFormatter)}", style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        IconButton(onClick = { selectedTrackerDay = (selectedTrackerDay - 1).coerceAtLeast(1) }) {
+                            Icon(Icons.Default.ChevronLeft, contentDescription = "Previous day")
                         }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Day $selectedTrackerDay", fontWeight = FontWeight.SemiBold)
+                            Text(schedule[selectedTrackerDay - 1].date.format(dateFormatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { selectedTrackerDay = (selectedTrackerDay + 1).coerceAtMost(30) }) {
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Next day")
+                        }
+                    }
+                    val fastKey = schedule[selectedTrackerDay - 1].date.toString()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = fastKey in completedFasts,
+                            onCheckedChange = { checked ->
+                                if (checked) completedFasts.add(fastKey) else completedFasts.remove(fastKey)
+                                prefs.edit().putStringSet("completed_fasts", completedFasts.toSet()).apply()
+                            }
+                        )
+                        Text("Mark this fast as complete", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -292,33 +302,44 @@ fun RamadanScreen(
             Card(shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Taraweeh log", fontWeight = FontWeight.Bold)
-                    (1..30).forEach { night ->
-                        val key = night.toString()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = key in taraweehNights,
-                                onCheckedChange = { checked ->
-                                    if (checked) taraweehNights.add(key) else taraweehNights.remove(key)
-                                    prefs.edit().putStringSet("taraweeh_nights", taraweehNights.toSet()).apply()
-                                }
-                            )
-                            Text("Night ${night} • ${if (night >= 21) "Last ten nights" else "Ramadan"}", style = MaterialTheme.typography.bodyMedium)
-                        }
+                    val taraweehKey = selectedTrackerDay.toString()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = taraweehKey in taraweehNights,
+                            onCheckedChange = { checked ->
+                                if (checked) taraweehNights.add(taraweehKey) else taraweehNights.remove(taraweehKey)
+                                prefs.edit().putStringSet("taraweeh_nights", taraweehNights.toSet()).apply()
+                            }
+                        )
+                        Text("Night $selectedTrackerDay completed", style = MaterialTheme.typography.bodyMedium)
                     }
                     HorizontalDivider(Modifier.padding(vertical = 6.dp))
                     Text("Last ten nights reflection", fontWeight = FontWeight.Bold)
                     Text("Tick a night after your worship and reflection. Laylat al-Qadr is sought throughout the last ten nights, especially the odd nights; do not treat a single date as guaranteed.")
-                    (21..30).forEach { night ->
-                        val key = night.toString()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = key in worshipNights,
-                                onCheckedChange = { checked ->
-                                    if (checked) worshipNights.add(key) else worshipNights.remove(key)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (21..25).forEach { night ->
+                            FilterChip(
+                                selected = night.toString() in worshipNights,
+                                onClick = {
+                                    val key = night.toString()
+                                    if (key in worshipNights) worshipNights.remove(key) else worshipNights.add(key)
                                     prefs.edit().putStringSet("worship_nights", worshipNights.toSet()).apply()
-                                }
+                                },
+                                label = { Text(night.toString()) }
                             )
-                            Text("Night ${night}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (26..30).forEach { night ->
+                            FilterChip(
+                                selected = night.toString() in worshipNights,
+                                onClick = {
+                                    val key = night.toString()
+                                    if (key in worshipNights) worshipNights.remove(key) else worshipNights.add(key)
+                                    prefs.edit().putStringSet("worship_nights", worshipNights.toSet()).apply()
+                                },
+                                label = { Text(night.toString()) }
+                            )
                         }
                     }
                 }
