@@ -38,8 +38,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 
 @Composable
 fun LoginScreen(
@@ -123,8 +121,8 @@ fun LoginScreen(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = EmeraldPrimary.copy(alpha = 0.25f),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(GoldSecondary, EmeraldPrimary))),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary))),
                     modifier = Modifier.size(80.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -143,9 +141,9 @@ fun LoginScreen(
                                 )
                                 close()
                             }
-                            drawPath(path, color = GoldSecondary)
+                            drawPath(path, color = MaterialTheme.colorScheme.secondary)
                             drawCircle(
-                                color = GoldSecondary,
+                                color = MaterialTheme.colorScheme.secondary,
                                 radius = size.width * 0.08f,
                                 center = Offset(size.width * 0.68f, size.height * 0.5f)
                             )
@@ -167,7 +165,7 @@ fun LoginScreen(
                     text = "أمة المسلمين",
                     style = MaterialTheme.typography.titleMedium,
                     fontFamily = FontFamily.Serif,
-                    color = GoldSecondary,
+                    color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.padding(top = 2.dp)
                 )
 
@@ -248,13 +246,13 @@ fun LoginScreen(
                             onValueChange = { nameInput = it },
                             label = { Text("Full Name", color = Color(0xFFCFD8DC)) },
                             leadingIcon = {
-                                Icon(Icons.Default.Person, contentDescription = "Name", tint = GoldSecondary)
+                                Icon(Icons.Default.Person, contentDescription = "Name", tint = MaterialTheme.colorScheme.secondary)
                             },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
                                 unfocusedTextColor = Color.White,
-                                focusedBorderColor = GoldSecondary,
+                                focusedBorderColor = MaterialTheme.colorScheme.secondary,
                                 unfocusedBorderColor = Color(0x55D4AF37),
                                 focusedContainerColor = Color(0x20000000),
                                 unfocusedContainerColor = Color(0x20000000)
@@ -281,7 +279,7 @@ fun LoginScreen(
                         },
                         label = { Text("Email Address", color = Color(0xFFCFD8DC)) },
                         leadingIcon = {
-                            Icon(Icons.Default.Email, contentDescription = "Email", tint = GoldSecondary)
+                            Icon(Icons.Default.Email, contentDescription = "Email", tint = MaterialTheme.colorScheme.secondary)
                         },
                         isError = localEmailError != null,
                         supportingText = {
@@ -293,7 +291,7 @@ fun LoginScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = GoldSecondary,
+                            focusedBorderColor = MaterialTheme.colorScheme.secondary,
                             unfocusedBorderColor = Color(0x55D4AF37),
                             focusedContainerColor = Color(0x20000000),
                             unfocusedContainerColor = Color(0x20000000)
@@ -319,7 +317,7 @@ fun LoginScreen(
                         },
                         label = { Text("Password", color = Color(0xFFCFD8DC)) },
                         leadingIcon = {
-                            Icon(Icons.Default.Lock, contentDescription = "Password", tint = GoldSecondary)
+                            Icon(Icons.Default.Lock, contentDescription = "Password", tint = MaterialTheme.colorScheme.secondary)
                         },
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -341,7 +339,7 @@ fun LoginScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = GoldSecondary,
+                            focusedBorderColor = MaterialTheme.colorScheme.secondary,
                             unfocusedBorderColor = Color(0x55D4AF37),
                             focusedContainerColor = Color(0x20000000),
                             unfocusedContainerColor = Color(0x20000000)
@@ -380,7 +378,7 @@ fun LoginScreen(
                                 Text(
                                     text = "Forgot Password?",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = GoldSecondary,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -405,7 +403,7 @@ fun LoginScreen(
                         enabled = !isLoading,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = EmeraldPrimary,
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
@@ -516,7 +514,7 @@ fun LoginScreen(
                         text = if (isSignUpMode) "Sign In" else "Create Account",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = GoldSecondary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }
@@ -591,7 +589,7 @@ private fun ForgotPasswordDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.LockReset, contentDescription = null, tint = GoldSecondary)
+                Icon(Icons.Default.LockReset, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                 Spacer(modifier = Modifier.width(10.dp))
                 Text("Reset Password", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
@@ -620,12 +618,12 @@ private fun ForgotPasswordDialog(
                     val (isSuccess, message) = statusFeedback!!
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isSuccess) EmeraldPrimary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.errorContainer
+                        color = if (isSuccess) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.errorContainer
                     ) {
                         Text(
                             text = message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (isSuccess) EmeraldPrimary else MaterialTheme.colorScheme.onErrorContainer,
+                            color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(10.dp)
                         )
                     }
@@ -644,7 +642,7 @@ private fun ForgotPasswordDialog(
                     }
                 },
                 enabled = !isSending && resetEmail.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 if (isSending) {
                     CircularProgressIndicator(strokeWidth = 2.dp, color = Color.White, modifier = Modifier.size(16.dp))
