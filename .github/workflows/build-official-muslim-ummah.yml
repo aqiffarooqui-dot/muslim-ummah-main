@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: official-muslim-ummah-android
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-and-release:
