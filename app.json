@@ -2,7 +2,7 @@
   "expo": {
     "name": "Muslim Ummah",
     "slug": "muslim-ummah",
-    "version": "1.0.0",
+    "version": "1.0.4-beta.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
