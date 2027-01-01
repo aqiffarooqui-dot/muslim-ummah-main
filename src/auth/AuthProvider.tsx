@@ -81,19 +81,10 @@ export function AuthProvider({
   const [loading, setLoading] =
     useState(true);
 
-  const [adminClaim, setAdminClaim] =
-    useState(false);
-
   async function loadProfile(
     firebaseUser: User
   ) {
     try {
-      const tokenResult =
-        await firebaseUser.getIdTokenResult();
-
-      setAdminClaim(
-        tokenResult.claims.admin === true
-      );
       let existingProfile =
         await getUserProfile(
           firebaseUser.uid
@@ -154,7 +145,6 @@ export function AuthProvider({
             );
           } else {
             setProfile(null);
-            setAdminClaim(false);
           }
 
           setLoading(false);
@@ -275,8 +265,7 @@ export function AuthProvider({
         profile,
         loading,
         isAdmin:
-          adminClaim ||
-          (isAdminEmail(user?.email) && user?.emailVerified === true),
+          isAdminEmail(user?.email) && user?.emailVerified === true,
         signUp,
         signIn,
         signInWithGoogle,
@@ -288,7 +277,6 @@ export function AuthProvider({
         user,
         profile,
         loading,
-        adminClaim,
       ]
     );
 
