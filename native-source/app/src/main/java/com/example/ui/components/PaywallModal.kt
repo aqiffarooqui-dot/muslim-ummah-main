@@ -30,8 +30,6 @@ import com.example.data.subscription.PlayBillingManager
 import com.example.data.subscription.PlayPurchaseVerifier
 import com.example.data.subscription.SubscriptionPlanConfig
 import com.example.data.subscription.SubscriptionPricingManager
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,14 +83,14 @@ fun PaywallModal(
             // Header Badge
             Surface(
                 shape = CircleShape,
-                color = GoldSecondary.copy(alpha = 0.2f),
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f),
                 modifier = Modifier.size(56.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.WorkspacePremium,
                         contentDescription = "Premium",
-                        tint = GoldSecondary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(32.dp)
                     )
                 }
@@ -205,7 +203,7 @@ fun PaywallModal(
                     .height(52.dp)
                     .testTag("subscribe_cta_btn"),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 if (isPurchasing) {
                     CircularProgressIndicator(
@@ -260,13 +258,13 @@ fun PaywallModal(
                         imageVector = Icons.Default.Restore,
                         contentDescription = "Restore",
                         modifier = Modifier.size(16.dp),
-                        tint = EmeraldPrimary
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Restore Purchases",
                         style = MaterialTheme.typography.labelMedium,
-                        color = EmeraldPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -314,7 +312,7 @@ private fun BenefitItem(text: String) {
         Icon(
             imageVector = Icons.Default.CheckCircle,
             contentDescription = "Included",
-            tint = EmeraldPrimary,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -340,7 +338,7 @@ private fun PlanSelectionCard(
             .clickable(onClick = onClick)
             .border(
                 width = if (isSelected) 2.5.dp else 1.dp,
-                color = if (isSelected) EmeraldPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(16.dp)
             ),
         shape = RoundedCornerShape(16.dp),
@@ -357,7 +355,7 @@ private fun PlanSelectionCard(
             if (plan.badge != null) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = GoldSecondary
+                    color = MaterialTheme.colorScheme.secondary
                 ) {
                     Text(
                         text = plan.badge,
@@ -385,7 +383,7 @@ private fun PlanSelectionCard(
                 text = plan.formattedPrice,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
-                color = EmeraldPrimary
+                color = MaterialTheme.colorScheme.primary
             )
 
             Text(
