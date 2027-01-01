@@ -471,10 +471,9 @@ export function getCurrentPrayerWindow(
     const next = obligatory[index + 1];
 
     const start = current.minutes * 60;
-    const end =
-      next?.minutes * 60 ??
-      (24 * 60 * 60 +
-        (obligatory[0]?.minutes ?? 0) * 60);
+    const end = next
+      ? next.minutes * 60
+      : 24 * 60 * 60 + (obligatory[0]?.minutes ?? 0) * 60;
 
     const normalizedCurrent =
       current.key === 'Isha' &&
