@@ -101,10 +101,13 @@ jobs:
         working-directory: native-source
         run: |
           VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
           test -n "$VERSION"
+          test -n "$VERSION_CODE"
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then TAG="native-v$VERSION-beta.${{ github.run_number }}"; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified APK artifact
@@ -140,6 +143,7 @@ jobs:
         working-directory: .
         env:
           RELEASE_VERSION: ${{ steps.release_meta.outputs.version }}
+          RELEASE_VERSION_CODE: ${{ steps.release_meta.outputs.version_code }}
           RELEASE_TAG: ${{ steps.release_meta.outputs.tag }}
         run: |
           python3 - <<'PY'
