@@ -7,14 +7,11 @@ import React, {
 } from 'react';
 
 import {
-  Platform,
-} from 'react-native';
-
-import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
   signOut,
   updateProfile,
   type User,
