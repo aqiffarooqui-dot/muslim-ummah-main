@@ -67,6 +67,11 @@ fun MainAppScreen(
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
     var showAuthDialog by remember { mutableStateOf(false) }
     var showStartupAnnouncement by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.statusMessage) {
+        uiState.statusMessage?.let { snackbarHostState.showSnackbar(it) }
+    }
 
     LaunchedEffect(activeAnnouncement) {
         val announcement = activeAnnouncement
@@ -161,6 +166,7 @@ fun MainAppScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             val primaryScreens = listOf(Screen.Home, Screen.Quran, Screen.Hadith, Screen.Prayer, Screen.Ramadan, Screen.More)
             NavigationBar(
