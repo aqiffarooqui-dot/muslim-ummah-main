@@ -65,6 +65,13 @@ fun RamadanScreen(
             addAll(prefs.getStringSet("worship_nights", emptySet()) ?: emptySet())
         }
     }
+    val dailyTasksDone = remember(prefs) {
+        mutableStateListOf<String>().apply {
+            addAll(prefs.getStringSet("daily_tasks_done", emptySet()) ?: emptySet())
+        }
+    }
+    var selectedTrackerDay by remember { mutableIntStateOf(1) }
+    val dailyTasks = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "Qur'an reading", "Dhikr", "Charity / good deed")
     var assetsText by remember(prefs) { mutableStateOf(prefs.getString("zakat_assets", "") ?: "") }
     var liabilitiesText by remember(prefs) { mutableStateOf(prefs.getString("zakat_liabilities", "") ?: "") }
     var nisabText by remember(prefs) { mutableStateOf(prefs.getString("zakat_nisab", "") ?: "") }
@@ -214,6 +221,44 @@ fun RamadanScreen(
                             Text("Day ${day.dayNumber} • ${day.date.format(dateFormatter)}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
+                }
+            }
+        }
+
+        item {
+            SectionHeading("Daily Salah & good deeds", "A private day-by-day checklist saved on this device.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        IconButton(onClick = { selectedTrackerDay = (selectedTrackerDay - 1).coerceAtLeast(1) }) {
+                            Icon(Icons.Default.ChevronLeft, contentDescription = "Previous Ramadan day")
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Ramadan day $selectedTrackerDay", fontWeight = FontWeight.Bold)
+                            Text(schedule[selectedTrackerDay - 1].date.format(dateFormatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { selectedTrackerDay = (selectedTrackerDay + 1).coerceAtMost(30) }) {
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Next Ramadan day")
+                        }
+                    }
+                    dailyTasks.forEach { task ->
+                        val key = "$selectedTrackerDay:$task"
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = key in dailyTasksDone,
+                                onCheckedChange = { checked ->
+                                    if (checked) dailyTasksDone.add(key) else dailyTasksDone.remove(key)
+                                    prefs.edit().putStringSet("daily_tasks_done", dailyTasksDone.toSet()).apply()
+                                }
+                            )
+                            Text(task, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text(
+                        "These are personal reminders, not a judgement of worship or a replacement for your own religious guidance.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
