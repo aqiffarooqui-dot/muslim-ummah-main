@@ -29,8 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.QiblaCalculator
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.util.Locale
 import kotlin.math.cos
@@ -60,7 +58,7 @@ fun QiblaScreen(
     val kaabaAngle = (qiblaDirection - currentAzimuth + 360) % 360
 
     val ringColor by animateColorAsState(
-        targetValue = if (isAligned) EmeraldPrimary else Color(0xFFC4D1CB),
+        targetValue = if (isAligned) MaterialTheme.colorScheme.primary else Color(0xFFC4D1CB),
         label = "ring_color"
     )
 
@@ -123,7 +121,7 @@ fun QiblaScreen(
                 Surface(
                     onClick = { showCalibrationDialog = true },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (uiState.compassOffsetDegrees != 0f) GoldSecondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.primaryContainer,
+                    color = if (uiState.compassOffsetDegrees != 0f) MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.testTag("calibrate_compass_btn")
                 ) {
                     Row(
@@ -134,14 +132,14 @@ fun QiblaScreen(
                             imageVector = Icons.Default.Tune,
                             contentDescription = "Calibrate",
                             modifier = Modifier.size(14.dp),
-                            tint = if (uiState.compassOffsetDegrees != 0f) GoldSecondary else MaterialTheme.colorScheme.primary
+                            tint = if (uiState.compassOffsetDegrees != 0f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = if (uiState.compassOffsetDegrees != 0f) "Calibrated" else "Calibrate",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (uiState.compassOffsetDegrees != 0f) GoldSecondary else MaterialTheme.colorScheme.primary
+                            color = if (uiState.compassOffsetDegrees != 0f) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -180,7 +178,7 @@ fun QiblaScreen(
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    EmeraldPrimary.copy(alpha = 0.25f),
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                                     Color.Transparent
                                 )
                             )
@@ -231,7 +229,7 @@ fun QiblaScreen(
                         val endY = center.y + radius * sin(angleRad).toFloat()
 
                         drawLine(
-                            color = if (isCardinal) EmeraldPrimary else Color(0xFF9EAFA8),
+                            color = if (isCardinal) MaterialTheme.colorScheme.primary else Color(0xFF9EAFA8),
                             start = Offset(startX, startY),
                             end = Offset(endX, endY),
                             strokeWidth = if (isCardinal) 3.dp.toPx() else if (isMajor) 2.dp.toPx() else 1.dp.toPx()
@@ -288,7 +286,7 @@ fun QiblaScreen(
                     val offsetY = (108.dp * sin(kaabaRad).toFloat())
                     Surface(
                         shape = CircleShape,
-                        color = if (isAligned) GoldSecondary else Color(0xFF233932),
+                        color = if (isAligned) MaterialTheme.colorScheme.secondary else Color(0xFF233932),
                         border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFFFD54F)),
                         modifier = Modifier
                             .size(34.dp)
@@ -319,7 +317,7 @@ fun QiblaScreen(
 
                 drawPath(
                     path = arrowPath,
-                    color = if (isAligned) EmeraldPrimary else Color(0xFF2C3E50)
+                    color = if (isAligned) MaterialTheme.colorScheme.primary else Color(0xFF2C3E50)
                 )
 
                 drawCircle(
@@ -338,7 +336,7 @@ fun QiblaScreen(
             // Alignment Pill
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = if (isAligned) EmeraldPrimary else MaterialTheme.colorScheme.surfaceVariant,
+                color = if (isAligned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp)
             ) {
                 Row(
@@ -423,7 +421,7 @@ fun QiblaScreen(
                             text = "${String.format(Locale.US, "%.1f", qiblaDirection)}°",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -495,7 +493,7 @@ fun QiblaScreen(
             onDismissRequest = { showCalibrationDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Default.Tune, contentDescription = "Calibration", tint = EmeraldPrimary)
+                    Icon(imageVector = Icons.Default.Tune, contentDescription = "Calibration", tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "Compass Calibration", fontWeight = FontWeight.Bold)
                 }
