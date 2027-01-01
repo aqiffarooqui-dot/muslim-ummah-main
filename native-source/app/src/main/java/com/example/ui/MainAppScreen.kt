@@ -139,6 +139,8 @@ fun MainAppScreen(
     }
 
     LaunchedEffect(uiState.currentUser?.uid) {
+        // Resolve the correct public or owner-preview OTA channel after auth state is ready.
+        AppUpdateManager.checkForUpdates()
         if (!uiState.currentUser?.uid.isNullOrBlank()) {
             // Retry restoration after Firebase sign-in so Play purchases are
             // verified against the correct Muslim Ummah account.
