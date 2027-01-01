@@ -50,6 +50,7 @@ fun AdminScreen(
     onPublishPricing: (List<SubscriptionPlanConfig>) -> Unit = {},
     onCalculateSuggestions: (basePlanId: String, basePrice: Int) -> Map<String, Int> = { id, p -> com.example.data.subscription.SubscriptionPricingManager.calculateSuggestedPrices(id, p) },
     onManageAnnouncements: () -> Unit = {},
+    onReleaseUpdate: () -> Unit = {},
     appFeatures: List<AppFeature> = emptyList(),
     onFeatureStatusChange: (String, FeatureStatus) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
@@ -170,6 +171,22 @@ fun AdminScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Publish App Announcement")
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onReleaseUpdate,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Publish, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Release Tested Preview for Everyone")
+            }
+            Text(
+                "Only the verified owner can publish. First install and test the private preview on your device.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
