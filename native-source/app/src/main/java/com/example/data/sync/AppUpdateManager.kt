@@ -28,6 +28,7 @@ data class AppUpdateInfo(
 object AppUpdateManager {
     private const val TAG = "AppUpdateManager"
     private val currentVersion: String get() = BuildConfig.VERSION_NAME
+    private val currentVersionCode: Int get() = BuildConfig.VERSION_CODE
 
     private val firestore by lazy { FirebaseFirestore.getInstance() }
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -65,6 +66,7 @@ object AppUpdateManager {
                     val latest = config.optString("latestVersion", currentVersion)
                     val url = config.optString("downloadUrl").takeIf { it.isNotBlank() }
                     val mandatory = config.optBoolean("isMandatory", false)
+                    val latestCode = config.optInt("latestVersionCode", 0)
                     val notesJson = config.optJSONArray("whatsNew")
                     val notes = buildList {
                         if (notesJson != null) {
@@ -73,7 +75,7 @@ object AppUpdateManager {
                             }
                         }
                     }
-                    val newer = isVersionNewer(currentVersion, latest) && !url.isNullOrBlank()
+                    val newer = isUpdateNewer(currentVersionCode, latestCode, currentVersion, latest) && !url.isNullOrBlank()
                     _updateState.value = AppUpdateInfo(
                         currentVersion = currentVersion,
                         latestVersion = latest,
@@ -101,10 +103,11 @@ object AppUpdateManager {
                         val latest = snapshot.getString("latestVersion") ?: currentVersion
                         val url = snapshot.getString("downloadUrl")
                         val mandatory = snapshot.getBoolean("isMandatory") ?: false
+                        val latestCode = (snapshot.getLong("latestVersionCode") ?: 0L).toInt()
                         val notes = snapshot.get("whatsNew") as? List<*>
                         val notesList = notes?.mapNotNull { it?.toString() } ?: emptyList()
 
-                        val isNewer = isVersionNewer(currentVersion, latest) && !url.isNullOrBlank()
+                        val isNewer = isUpdateNewer(currentVersionCode, latestCode, currentVersion, latest) && !url.isNullOrBlank()
 
                         _updateState.value = AppUpdateInfo(
                             currentVersion = currentVersion,
@@ -119,6 +122,12 @@ object AppUpdateManager {
         } catch (e: Exception) {
             Log.w(TAG, "Could not initialize update listener: ${e.message}")
         }
+    }
+
+    private fun isUpdateNewer(currentCode: Int, candidateCode: Int, current: String, candidate: String): Boolean {
+        // Prefer Android versionCode; fall back to semantic version for older metadata.
+        if (candidateCode > 0 && currentCode > 0) return candidateCode > currentCode
+        return isVersionNewer(current, candidate)
     }
 
     private fun isVersionNewer(current: String, candidate: String): Boolean {
