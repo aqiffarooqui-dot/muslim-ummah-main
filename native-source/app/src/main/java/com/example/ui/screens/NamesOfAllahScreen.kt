@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.NameOfAllah
 import com.example.data.model.NamesOfAllahRepository
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,7 +126,7 @@ fun NamesOfAllahScreen(
                         text = name.arabic,
                         style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             },
@@ -137,7 +135,7 @@ fun NamesOfAllahScreen(
                     Text(
                         text = name.englishMeaning,
                         style = MaterialTheme.typography.titleMedium,
-                        color = GoldSecondary,
+                        color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(12.dp))
