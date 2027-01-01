@@ -178,6 +178,16 @@ fun PaywallModal(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            Text(
+                text = "Displayed plan prices are managed in the app. The final checkout amount is set by Google Play and is shown on the subscribe button.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
             // Subscribe Button
             Button(
                 onClick = {
@@ -323,7 +333,7 @@ private fun PlanSelectionCard(
 ) {
     Card(
         modifier = Modifier
-            .width(134.dp)
+            .width(148.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .border(
@@ -370,7 +380,7 @@ private fun PlanSelectionCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = playPrice ?: "Price unavailable",
+                text = plan.formattedPrice,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = EmeraldPrimary
@@ -378,10 +388,20 @@ private fun PlanSelectionCard(
 
             Text(
                 text = plan.periodDescription,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
+
+            if (playPrice != null) {
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    text = "Google Play: $playPrice",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
