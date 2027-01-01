@@ -152,6 +152,7 @@ jobs:
           version = os.environ["RELEASE_VERSION"]
           metadata = {
               "latestVersion": version,
+              "latestVersionCode": version_code,
               "downloadUrl": f"https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/{tag}/app-release.apk",
               "isMandatory": False,
               "whatsNew": [
