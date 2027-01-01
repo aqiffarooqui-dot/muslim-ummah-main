@@ -55,6 +55,8 @@ fun PaywallModal(
     var verificationCheckComplete by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
+        // Retry attaching the authenticated live price listener when the paywall opens.
+        SubscriptionPricingManager.startListening()
         purchaseVerificationReady = runCatching { PlayPurchaseVerifier.isConfigured() }.getOrDefault(false)
         verificationCheckComplete = true
     }
