@@ -1,12 +1,14 @@
 {
-  "version": "1.0.3",
-  "versionCode": 4,
-  "title": "Muslim Ummah",
+  "version": "1.0.4",
+  "versionCode": 6,
+  "title": "Muslim Ummah v1.0.4-beta.2 — Early Access",
   "mandatory": false,
-  "apkUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah/releases/download/v1.0.3/app-release.apk",
+  "apkUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/v1.0.4-beta.2/app-release.apk",
   "changes": [
-    "Signed Android release.",
-    "Automatic OTA update checking and installation.",
-    "Quran stability fixes."
+    "Quran remains bundled in the app and is temporarily marked Coming Soon.",
+    "Prayer-time window handling has been corrected, including Fajr ending at Sunrise.",
+    "Islamic Calendar now validates responses and supports refresh/retry.",
+    "Offline Hadith content and last-read progress improvements.",
+    "Feature availability controls now apply consistently to supported screens."
   ]
 }
