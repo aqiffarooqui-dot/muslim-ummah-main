@@ -206,12 +206,16 @@ object AppUpdateManager {
     }
 
     fun launchUpdate(context: Context, url: String?) {
-        if (url.isNullOrBlank()) return
+        if (url.isNullOrBlank()) {
+            _checkMessage.value = "The update download link is unavailable."
+            return
+        }
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-            context.startActivity(intent)
+            ApkDownloadManager.enqueue(context, url)
+            _checkMessage.value = "Download started. Android will ask you to install it when the APK is ready."
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to launch update URL: $url", e)
+            Log.e(TAG, "Failed to start APK download: $url", e)
+            _checkMessage.value = "Could not start the APK download. Please try again."
         }
     }
 
