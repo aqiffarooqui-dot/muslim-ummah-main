@@ -50,6 +50,7 @@ fun LoginScreen(
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val loginAccent = MaterialTheme.colorScheme.secondary
     val context = LocalContext.current
     val activity = context as? Activity
     val focusManager = LocalFocusManager.current
@@ -141,9 +142,9 @@ fun LoginScreen(
                                 )
                                 close()
                             }
-                            drawPath(path, color = MaterialTheme.colorScheme.secondary)
+                            drawPath(path, color = loginAccent)
                             drawCircle(
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = loginAccent,
                                 radius = size.width * 0.08f,
                                 center = Offset(size.width * 0.68f, size.height * 0.5f)
                             )
