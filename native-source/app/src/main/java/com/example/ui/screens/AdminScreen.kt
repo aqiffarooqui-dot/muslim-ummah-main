@@ -391,7 +391,7 @@ fun AdminScreen(
                             Icon(Icons.Default.Calculate, contentDescription = null, tint = EmeraldPrimary)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Reference Price Planner",
+                                text = "User-facing Plan Prices",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
