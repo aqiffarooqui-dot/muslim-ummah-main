@@ -24,6 +24,7 @@ import com.example.ui.screens.*
 import com.example.ui.viewmodel.MuslimViewModel
 import com.example.data.feature.FeatureControlManager
 import com.example.data.feature.FeatureStatus
+import com.example.data.sync.AppUpdateManager
 import com.example.data.subscription.PlayBillingManager
 
 sealed class Screen(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector) {
@@ -364,6 +365,12 @@ fun MainAppScreen(
                     onSearchChange = { viewModel.setAdminUserSearch(it) },
                     onFilterPlanChange = { viewModel.setAdminFilterPlan(it) },
                     onManageAnnouncements = { currentScreen = Screen.AdminAnnouncements },
+                    onReleaseUpdate = {
+                        AppUpdateManager.releasePreviewForEveryone { result ->
+                            result.onSuccess { viewModel.showStatus("Tested preview released to all users.") }
+                                .onFailure { viewModel.showStatus(it.message ?: "Could not publish public update.") }
+                        }
+                    },
                     appFeatures = appFeatures,
                     onFeatureStatusChange = { id, status -> viewModel.updateFeatureStatus(id, status) }
                 )
@@ -383,7 +390,8 @@ fun MainAppScreen(
                     onSetPrayerNotifications = { viewModel.setPrayerNotificationsEnabled(it) },
                     onSetDailyReminders = { quran, hadith, dua -> viewModel.setDailyReminderPreferences(quran, hadith, dua) },
                     onSetTahajjudReminder = { viewModel.setTahajjudReminderEnabled(it) },
-                    onSignOut = { viewModel.signOutUser(context) }
+                    onSignOut = { viewModel.signOutUser(context) },
+                    onCheckForUpdates = { AppUpdateManager.checkForUpdates() }
                 )
             }
             }
