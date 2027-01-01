@@ -1664,7 +1664,9 @@ export default function App() {
     }
 
     if (activeTab === 'Hadith') {
-      return <HadithScreen onBack={() => setActiveTab('Home')} />;
+      return renderFeatureGate('hadith', 'Hadith Library', () => setActiveTab('Home')) || (
+        <HadithScreen onBack={() => setActiveTab('Home')} />
+      );
     }
 
     if (activeTab === 'Quran') {
@@ -1687,21 +1689,19 @@ export default function App() {
     }
 
     if (activeTab === 'Prayer') {
-      return <PrayerScreen onBack={() => setActiveTab('Home')} />;
+      return renderFeatureGate('prayer_times', 'Prayer Times', () => setActiveTab('Home')) || (
+        <PrayerScreen onBack={() => setActiveTab('Home')} />
+      );
     }
 
     if (activeTab === 'Qibla') {
-      return (
-        <QiblaScreen
-          onBack={() => {
-            setActiveTab('Home');
-          }}
-        />
+      return renderFeatureGate('qibla', 'Qibla Compass', () => setActiveTab('Home')) || (
+        <QiblaScreen onBack={() => setActiveTab('Home')} />
       );
     }
 
     if (activeTab === 'Home') {
-      return renderHome();
+      return renderFeatureGate('home', 'Home Dashboard', () => setActiveTab('More')) || renderHome();
     }
 
     if (activeTab === 'More') {

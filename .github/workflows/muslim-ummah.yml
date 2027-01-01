@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish signed APK as GitHub Release v1.0.4-beta.1"
+        description: "Publish signed APK as GitHub Release v1.0.4-beta.2"
         required: true
         default: false
         type: boolean
@@ -169,10 +169,14 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      - name: Verify APK
+      - name: Verify APK signature and certificate
         run: |
-          test -s app/build/outputs/apk/release/app-release.apk
-          ls -lh app/build/outputs/apk/release/app-release.apk
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -182,14 +186,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publish GitHub Release v1.0.4-beta.1
+      - name: Publish GitHub Release v1.0.4-beta.2
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_release == true) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.4-beta.1
-          name: Muslim Ummah v1.0.4-beta.1
+          tag_name: v1.0.4-beta.2
+          name: Muslim Ummah v1.0.4-beta.2
           body: |
-            Muslim Ummah v1.0.4-beta.1 — Early Access beta. Bugs or incomplete behaviour may still occur.
+            Muslim Ummah v1.0.4-beta.2 — Early Access beta. Bugs or incomplete behaviour may still occur.
             - Quran is temporarily disabled and marked Coming Soon; its bundled content has been retained.
             - Prayer-time window handling has been corrected, including Fajr ending at Sunrise.
             - Islamic Calendar now validates responses and supports refresh/retry.

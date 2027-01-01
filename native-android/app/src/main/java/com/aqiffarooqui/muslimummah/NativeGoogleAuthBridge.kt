@@ -75,9 +75,12 @@ class NativeGoogleAuthBridge(
                 .addCredentialOption(standardOption)
                 .build()
             return extractIdToken(manager.getCredential(activity, standardRequest).credential)
+        } catch (cancelled: GetCredentialCancellationException) {
+            // A user dismissal is final. Do not launch a second Google prompt.
+            throw cancelled
         } catch (_: GetCredentialException) {
-            // Use the explicit Google button flow when the account picker is dismissed
-            // or no eligible credential is returned by the standard option.
+            // Retry with the explicit Google button flow only for non-cancellation
+            // credential failures (for example, no eligible saved credential).
         }
 
         val buttonOption = GetSignInWithGoogleOption.Builder(WEB_CLIENT_ID).build()
