@@ -279,8 +279,7 @@ export function AuthProvider({
         loading,
         isAdmin:
           adminClaim ||
-          profile?.role === 'admin' ||
-          isAdminEmail(user?.email),
+          (isAdminEmail(user?.email) && user?.emailVerified === true),
         signUp,
         signIn,
         signInWithGoogle,
