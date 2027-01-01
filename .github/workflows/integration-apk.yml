@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: muslim-ummah-integration-apk
-  cancel-in-progress: true
+  group: muslim-ummah-integration-${{ github.run_id }}
+  cancel-in-progress: false
 
 env:
   EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.EXPO_PUBLIC_FIREBASE_API_KEY }}
