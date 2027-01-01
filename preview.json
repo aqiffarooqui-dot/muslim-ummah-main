@@ -5,7 +5,9 @@
   "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.7-beta.50/app-release.apk",
   "isMandatory": false,
   "whatsNew": [
-    "Beta preview for owner testing before public release.",
-    "Please verify sign-in, feature controls, permissions and notifications."
+    "Owner-only beta: live true-north Qibla compass with changing heading degrees and display-orientation correction.",
+    "Ramadan 2027 India planning calendar with location-based Fajr (suhoor end) and Maghrib (iftar) calculations.",
+    "On-device fasting, daily Salah and good-deeds, Taraweeh and last-ten-nights trackers; referenced duas; manual-input Zakat estimate.",
+    "Ramadan dates and prayer times are estimates. Confirm local moon sighting and mosque timetable; Zakat needs scholarly review."
   ]
 }
