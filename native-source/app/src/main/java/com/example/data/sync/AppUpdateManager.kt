@@ -159,8 +159,8 @@ object AppUpdateManager {
             return
         }
         val preview = previewCandidate
-        if (preview == null || preview.downloadUrl.isNullOrBlank() || !preview.hasUpdate) {
-            onResult(Result.failure(IllegalStateException("No newer preview APK is available. Check for updates first.")))
+        if (preview == null || preview.downloadUrl.isNullOrBlank() || preview.latestVersionCode < currentVersionCode) {
+            onResult(Result.failure(IllegalStateException("No valid preview APK is available. Check for updates first.")))
             return
         }
         val payload = mapOf(
