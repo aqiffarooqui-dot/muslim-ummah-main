@@ -1,6 +1,7 @@
 package com.example.data.subscription
 
 import android.util.Log
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -38,6 +39,7 @@ data class SubscriptionPlanConfig(
 
 object SubscriptionPricingManager {
     private const val TAG = "SubscriptionPricing"
+    private object FeatureControlOwner { const val EMAIL = "aqiffarooqui@gmail.com" }
     private val firestore by lazy { FirebaseFirestore.getInstance() }
 
     private val DEFAULT_CONFIGS = SubscriptionPricingMath.defaultConfigs
@@ -102,6 +104,19 @@ object SubscriptionPricingManager {
         adminEmail: String
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            val user = FirebaseAuth.getInstance().currentUser
+                ?: throw IllegalAccessException("Sign in with the verified owner account before publishing prices.")
+            if (!user.email.equals(FeatureControlOwner.EMAIL, ignoreCase = true) ||
+                !adminEmail.equals(FeatureControlOwner.EMAIL, ignoreCase = true) ||
+                !user.isEmailVerified
+            ) {
+                throw IllegalAccessException("Only the verified owner account can publish subscription prices.")
+            }
+            if (updatedPlans.isEmpty() || updatedPlans.any { it.priceInr <= 0 }) {
+                throw IllegalArgumentException("Every enabled subscription plan must have a price greater than zero.")
+            }
+            user.getIdToken(true).await()
+
             val docRef = firestore.collection("configuration").document("pricing")
             val payload = hashMapOf<String, Any>(
                 "updatedAt" to FieldValue.serverTimestamp(),
@@ -112,7 +127,7 @@ object SubscriptionPricingManager {
                 payload["${plan.id}_price"] = plan.priceInr
                 payload["${plan.id}_enabled"] = plan.isEnabled
                 if (plan.badge != null) {
-                    payload["${plan.id}_badge"] = plan.badge
+                    payload["${plan.id}_badge"] = plan.badge ?: FieldValue.delete()
                 }
             }
 
