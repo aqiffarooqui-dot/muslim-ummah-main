@@ -29,8 +29,6 @@ import com.example.data.local.AppUser
 import com.example.data.feature.AppFeature
 import com.example.data.feature.FeatureStatus
 import com.example.data.subscription.SubscriptionPlanConfig
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -200,14 +198,14 @@ fun AdminScreen(
                     title = "Total Users",
                     value = "$totalUsers",
                     icon = Icons.Default.People,
-                    color = EmeraldPrimary,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "Premium Active",
                     value = "$premiumUsersCount",
                     icon = Icons.Default.Verified,
-                    color = GoldSecondary,
+                    color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -388,7 +386,7 @@ fun AdminScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Calculate, contentDescription = null, tint = EmeraldPrimary)
+                            Icon(Icons.Default.Calculate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "User-facing Plan Prices",
@@ -463,7 +461,7 @@ fun AdminScreen(
                                 onPublishPricing(editablePlans)
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -504,12 +502,12 @@ fun AdminScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(4.dp),
-                                        color = GoldSecondary.copy(alpha = 0.2f)
+                                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
                                     ) {
                                         Text(
                                             text = plan.badge,
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                            color = GoldSecondary,
+                                            color = MaterialTheme.colorScheme.secondary,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                                         )
@@ -583,7 +581,7 @@ fun AdminScreen(
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(feature.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(9.dp))
-                            Text("Current: ${feature.status.name.replace('_', ' ')}", style = MaterialTheme.typography.labelMedium, color = if (feature.status == FeatureStatus.ENABLED) EmeraldPrimary else MaterialTheme.colorScheme.tertiary)
+                            Text("Current: ${feature.status.name.replace('_', ' ')}", style = MaterialTheme.typography.labelMedium, color = if (feature.status == FeatureStatus.ENABLED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary)
                             Spacer(modifier = Modifier.height(7.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf(FeatureStatus.ENABLED, FeatureStatus.DISABLED, FeatureStatus.COMING_SOON).forEach { status ->
@@ -613,7 +611,7 @@ fun AdminScreen(
             onDismissRequest = { selectedUserForEdit = null },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = GoldSecondary)
+                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                     Spacer(modifier = Modifier.width(10.dp))
                     Text("Premium Management", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
@@ -642,7 +640,7 @@ fun AdminScreen(
                                     text = if (isActive) "ACTIVE PREMIUM" else if (isNowExpired) "EXPIRED" else "FREE MEMBER",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isActive) EmeraldPrimary else if (isNowExpired) MaterialTheme.colorScheme.error else Color.Gray
+                                    color = if (isActive) MaterialTheme.colorScheme.primary else if (isNowExpired) MaterialTheme.colorScheme.error else Color.Gray
                                 )
                             }
                             if (user.expiresAt != null) {
@@ -693,7 +691,7 @@ fun AdminScreen(
                                 onUpdateSubscription(user.email, true, user.planType, 30)
                                 selectedUserForEdit = null
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Default.MoreTime, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -874,7 +872,7 @@ private fun AdminUserCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = if (isActivePrem) GoldSecondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (isActivePrem) MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -882,7 +880,7 @@ private fun AdminUserCard(
                             text = if (user.email == "aqiffarooqui@gmail.com") "👑" else user.displayName.take(1).uppercase(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isActivePrem) GoldSecondary else MaterialTheme.colorScheme.primary
+                            color = if (isActivePrem) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -928,12 +926,12 @@ private fun AdminUserCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = if (isActivePrem) EmeraldPrimary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
+                            color = if (isActivePrem) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = if (isActivePrem) user.planType else if (isNowExpired) "Expired" else "Free",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = if (isActivePrem) EmeraldPrimary else if (isNowExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isActivePrem) MaterialTheme.colorScheme.primary else if (isNowExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
