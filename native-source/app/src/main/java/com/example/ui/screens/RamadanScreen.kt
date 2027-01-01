@@ -70,6 +70,7 @@ fun RamadanScreen(
             addAll(prefs.getStringSet("daily_tasks_done", emptySet()) ?: emptySet())
         }
     }
+    var selectedSection by remember { mutableIntStateOf(0) }
     var selectedTrackerDay by remember { mutableIntStateOf(1) }
     val dailyTasks = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "Qur'an reading", "Dhikr", "Charity / good deed")
     var assetsText by remember(prefs) { mutableStateOf(prefs.getString("zakat_assets", "") ?: "") }
@@ -126,7 +127,24 @@ fun RamadanScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        item {
+            ScrollableTabRow(
+                selectedTabIndex = selectedSection,
+                edgePadding = 0.dp,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
+                listOf("Overview", "Timetable", "Trackers", "Duas", "Zakat").forEachIndexed { index, label ->
+                    Tab(
+                        selected = selectedSection == index,
+                        onClick = { selectedSection = index },
+                        text = { Text(label, fontWeight = if (selectedSection == index) FontWeight.Bold else FontWeight.Medium) }
+                    )
+                }
+            }
+        }
 
+        if (selectedSection == 0) {
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
@@ -170,6 +188,9 @@ fun RamadanScreen(
                 }
             }
         }
+        }
+
+        if (selectedSection == 1) {
         item {
             SectionHeading("Suhoor & Iftar timetable", "Daily Fajr and Maghrib estimates for the selected location.")
         }
@@ -199,6 +220,9 @@ fun RamadanScreen(
             }
         }
 
+        }
+
+        if (selectedSection == 2) {
         item {
             SectionHeading("My fasting tracker", "Saved privately on this device. Mark a fast only after the day is complete.")
             Card(shape = RoundedCornerShape(18.dp)) {
@@ -301,6 +325,9 @@ fun RamadanScreen(
             }
         }
 
+        }
+
+        if (selectedSection == 3) {
         item {
             SectionHeading("Ramadan duas", "Authentic wording with references; no fixed spoken formula is required for the intention to fast.")
             Card(shape = RoundedCornerShape(18.dp)) {
@@ -323,6 +350,9 @@ fun RamadanScreen(
             }
         }
 
+        }
+
+        if (selectedSection == 4) {
         item {
             SectionHeading("Zakat planner", "A planning aid only. Enter your own current nisab threshold and eligible assets.")
             Card(shape = RoundedCornerShape(18.dp)) {
@@ -368,6 +398,8 @@ fun RamadanScreen(
                     )
                 }
             }
+        }
+
         }
 
         item {
