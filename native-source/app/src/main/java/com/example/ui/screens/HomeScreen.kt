@@ -31,8 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.CityLocation
 import com.example.data.model.PrayerCalculator
 import com.example.data.model.PrayerTime
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -211,7 +209,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.WorkspacePremium,
                                 contentDescription = "Upgrade",
-                                tint = GoldSecondary,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(28.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
@@ -378,7 +376,7 @@ fun HomeScreen(
                                     text = "Ask Muslim Ummah AI",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "Source-aware Islamic guidance",
@@ -387,7 +385,7 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Ask AI", tint = EmeraldPrimary)
+                        Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Ask AI", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
 
@@ -449,7 +447,7 @@ fun HomeScreen(
                         title = "Qibla Compass",
                         subtitle = "${uiState.distanceToKaabaKm.toInt()} km to Kaaba",
                         icon = Icons.Default.Explore,
-                        accentColor = EmeraldPrimary,
+                        accentColor = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                         onClick = { onNavigate("qibla") }
                     )
@@ -457,7 +455,7 @@ fun HomeScreen(
                         title = "Hijri Calendar",
                         subtitle = "Islamic dates & events",
                         icon = Icons.Default.CalendarMonth,
-                        accentColor = GoldSecondary,
+                        accentColor = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f),
                         onClick = { onNavigate("calendar") }
                     )
@@ -541,7 +539,7 @@ fun HomeScreen(
                         title = "👑 Super Admin Console",
                         subtitle = "Manage Users, Subscriptions & Analytics",
                         icon = Icons.Default.AdminPanelSettings,
-                        accentColor = GoldSecondary,
+                        accentColor = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onNavigate("admin") }
                     )
