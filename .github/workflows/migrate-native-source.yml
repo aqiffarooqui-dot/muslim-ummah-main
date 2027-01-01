@@ -1,0 +1,55 @@
+name: Migrate native Muslim Ummah source into main repository
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/migrate-native-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: migrate-native-source
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: main-repo
+
+      - name: Checkout current native source
+        uses: actions/checkout@v4
+        with:
+          repository: aqiffarooqui-dot/Muslim-Ummah-
+          ref: main
+          path: source-repo
+
+      - name: Copy complete native source
+        working-directory: main-repo
+        run: |
+          mkdir -p native-source
+          rsync -a --delete --exclude='.git' ../source-repo/ native-source/
+          test -s native-source/app/build.gradle.kts
+          test -s native-source/app/google-services.json
+          test -s native-source/gradlew
+          echo "Copied $(find native-source -type f | wc -l) files into native-source/"
+
+      - name: Commit migrated source
+        working-directory: main-repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add native-source
+          if git diff --cached --quiet; then
+            echo "Native source is already up to date."
+            exit 0
+          fi
+          git commit -m "chore: migrate complete native Android source into main repository"
+          git push origin HEAD:main
