@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -48,6 +49,13 @@ object AppUpdateManager {
     init {
         listenForPublicReleases()
         checkForUpdates()
+        // Refresh private preview/public metadata periodically while the app remains open.
+        scope.launch {
+            while (true) {
+                delay(30L * 60L * 1000L)
+                checkForUpdates()
+            }
+        }
     }
 
     private fun isOwnerTester(): Boolean {
