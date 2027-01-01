@@ -30,6 +30,11 @@ const FEATURES: Feature[] = [
 const DEFAULTS: Record<string, FeatureStatus> = {
   quran: 'COMING_SOON',
   ai: 'COMING_SOON',
+  ramadan: 'COMING_SOON',
+  tasbih: 'COMING_SOON',
+  names: 'COMING_SOON',
+  qada: 'COMING_SOON',
+  journey: 'COMING_SOON',
 };
 
 const statusLabel: Record<FeatureStatus, string> = {
