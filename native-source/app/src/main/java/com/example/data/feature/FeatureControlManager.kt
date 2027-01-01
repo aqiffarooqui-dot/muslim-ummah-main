@@ -69,12 +69,13 @@ object FeatureControlManager {
             return
         }
         firestore.collection("configuration").document("feature_flags")
-            .update(
+            .set(
                 mapOf(
-                    "statuses.$featureId" to status.name,
+                    "statuses" to mapOf(featureId to status.name),
                     "updatedBy" to OWNER_EMAIL,
                     "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-                )
+                ),
+                com.google.firebase.firestore.SetOptions.merge()
             )
             .addOnSuccessListener {
                 _features.value = _features.value.map { if (it.id == featureId) it.copy(status = status) else it }
