@@ -26,8 +26,6 @@ export function mapThemeColors(
     '#111B17': theme.surface,
     '#111A16': theme.surface,
     '#101B16': theme.surface,
-    '#101A16': theme.surface,
-    '#0E1814': theme.surface,
     '#0D1713': theme.surface,
 
     // Cards
@@ -88,8 +86,6 @@ export function mapThemeColors(
     // Accent
     '#D9C77A': theme.accent,
     '#D8B36A': theme.accent,
-    '#D9C77A': theme.accent,
-    '#D9C77A': theme.accent,
 
     // Accent dark text
     '#101512': theme.background,
