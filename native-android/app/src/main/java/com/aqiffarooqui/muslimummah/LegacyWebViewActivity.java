@@ -31,6 +31,7 @@ public class LegacyWebViewActivity extends Activity {
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
         webView.getSettings().setBuiltInZoomControls(false);
+        webView.addJavascriptInterface(new NativeGoogleAuthBridge(this, webView), "NativeGoogleAuthBridge");
 
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/",

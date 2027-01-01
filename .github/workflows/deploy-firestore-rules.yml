@@ -1,0 +1,47 @@
+name: Deploy Muslim Ummah Firestore Rules
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-rules:
+    name: Deploy Firestore security rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Firebase service-account credential
+        id: credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "FIREBASE_SERVICE_ACCOUNT is not configured; no production rules were changed."
+          else
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Firebase CLI
+        if: steps.credentials.outputs.available == 'true'
+        run: npm install --global firebase-tools
+
+      - name: Deploy Firestore rules
+        if: steps.credentials.outputs.available == 'true'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
+        run: firebase deploy --only firestore:rules --project muslim-ummah-d970c --non-interactive
+
+      - name: Report missing deployment credential
+        if: steps.credentials.outputs.available != 'true'
+        run: |
+          echo "::warning::Add the FIREBASE_SERVICE_ACCOUNT repository secret to enable automated Firestore rules deployment."
+          echo "The rules file is committed, but Firebase production rules have not been deployed."

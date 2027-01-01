@@ -12,6 +12,8 @@ import {
 
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from './src/firebase/firestore';
 
 import QuranScreen from './QuranScreen';
 import QuranBookmarksScreen from './src/QuranBookmarksScreen';
@@ -162,10 +164,67 @@ export default function App() {
   const [prayerError, setPrayerError] =
     useState('');
 
+  const [featureStatuses, setFeatureStatuses] = useState<Record<string, string>>({
+    quran: 'COMING_SOON',
+    ai: 'COMING_SOON',
+    ramadan: 'COMING_SOON',
+    tasbih: 'COMING_SOON',
+    names: 'COMING_SOON',
+    qada: 'COMING_SOON',
+    journey: 'COMING_SOON',
+  });
+
   useEffect(() => {
     loadQuranProgress();
     loadPrayerData();
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      doc(db, 'configuration', 'feature_flags'),
+      snapshot => {
+        const remote = snapshot.exists() ? (snapshot.data().statuses || {}) : {};
+        setFeatureStatuses({
+          quran: 'COMING_SOON',
+          ai: 'COMING_SOON',
+          ramadan: 'COMING_SOON',
+          tasbih: 'COMING_SOON',
+          names: 'COMING_SOON',
+          qada: 'COMING_SOON',
+          journey: 'COMING_SOON',
+          ...remote,
+        });
+      },
+      error => {
+        console.warn('Feature configuration could not be loaded:', error);
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  const featureStatus = (id: string) =>
+    String(featureStatuses[id] || (['quran', 'ai', 'ramadan', 'tasbih', 'names', 'qada', 'journey'].includes(id) ? 'COMING_SOON' : 'ENABLED')).toUpperCase();
+
+  const renderFeatureGate = (id: string, title: string, onBack: () => void) => {
+    const status = featureStatus(id);
+    if (status === 'ENABLED') return null;
+    const comingSoon = status === 'COMING_SOON';
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }}>
+        <Ionicons name={comingSoon ? 'time-outline' : 'lock-closed-outline'} size={38} color={theme.accent} />
+        <Text style={{ color: theme.text, fontSize: 23, fontWeight: '800', marginTop: 16, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1, marginTop: 10 }}>
+          {comingSoon ? 'COMING SOON' : 'TEMPORARILY DISABLED'}
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 21, textAlign: 'center', marginTop: 14 }}>
+          {comingSoon ? 'This feature is being prepared and will be available in a future update.' : 'This feature is currently unavailable.'}
+        </Text>
+        <Pressable onPress={onBack} style={{ marginTop: 24, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 13, backgroundColor: theme.accent }}>
+          <Text style={{ color: theme.background, fontSize: 12, fontWeight: '800' }}>Back</Text>
+        </Pressable>
+      </View>
+    );
+  };
 
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -1551,14 +1610,14 @@ export default function App() {
     }
 
     if (showPremium) {
-      return (
+      return renderFeatureGate('subscriptions', 'Premium Plans', closePremium) || (
         <PremiumScreen
           onBack={closePremium}
         />
       );
     }
     if (showPremiumTools) {
-      return (
+      return renderFeatureGate('subscriptions', 'Premium Tools', closePremiumTools) || (
         <PremiumToolsScreen
           onBack={closePremiumTools}
         />
@@ -1566,10 +1625,14 @@ export default function App() {
     }
 
 
-    if (showDuas) return <DuasScreen onBack={() => setShowDuas(false)} />;
-    if (showCalendar) return <IslamicCalendarScreen onBack={() => setShowCalendar(false)} />;
+    if (showDuas) return renderFeatureGate('duas', 'Duas & Azkar', () => setShowDuas(false)) || <DuasScreen onBack={() => setShowDuas(false)} />;
+    if (showCalendar) return renderFeatureGate('calendar', 'Islamic Calendar', () => setShowCalendar(false)) || <IslamicCalendarScreen onBack={() => setShowCalendar(false)} />;
 
     if (showProfile) {
+      if (!isAdmin) {
+        const settingsGate = renderFeatureGate('settings', 'Settings & Account', closeProfile);
+        if (settingsGate) return settingsGate;
+      }
       return (
         <ProfileScreen
           onBack={closeProfile}
@@ -1588,6 +1651,8 @@ export default function App() {
     }
 
     if (showBookmarks) {
+      const quranGate = renderFeatureGate('quran', 'Quran', closeBookmarks);
+      if (quranGate) return quranGate;
       return (
         <QuranBookmarksScreen
           onBack={closeBookmarks}
@@ -1603,20 +1668,22 @@ export default function App() {
     }
 
     if (activeTab === 'Quran') {
-      return (
-        <QuranScreen
-          onBack={() => {
-            setQuranOpenRequest(null);
-            setActiveTab('Home');
-          }}
-          initialSurah={
-            quranOpenRequest?.surahNumber
-          }
-          initialAyah={
-            quranOpenRequest?.ayahNumber
-          }
-        />
-      );
+      if (featureStatus('quran') === 'ENABLED') {
+        return (
+          <QuranScreen
+            onBack={() => {
+              setQuranOpenRequest(null);
+              setActiveTab('Home');
+            }}
+            initialSurah={quranOpenRequest?.surahNumber}
+            initialAyah={quranOpenRequest?.ayahNumber}
+          />
+        );
+      }
+      return renderFeatureGate('quran', 'Quran', () => {
+        setQuranOpenRequest(null);
+        setActiveTab('Home');
+      });
     }
 
     if (activeTab === 'Prayer') {

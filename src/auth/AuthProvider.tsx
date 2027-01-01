@@ -7,14 +7,11 @@ import React, {
 } from 'react';
 
 import {
-  Platform,
-} from 'react-native';
-
-import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
   signOut,
   updateProfile,
   type User,
@@ -84,19 +81,10 @@ export function AuthProvider({
   const [loading, setLoading] =
     useState(true);
 
-  const [adminClaim, setAdminClaim] =
-    useState(false);
-
   async function loadProfile(
     firebaseUser: User
   ) {
     try {
-      const tokenResult =
-        await firebaseUser.getIdTokenResult();
-
-      setAdminClaim(
-        tokenResult.claims.admin === true
-      );
       let existingProfile =
         await getUserProfile(
           firebaseUser.uid
@@ -157,7 +145,6 @@ export function AuthProvider({
             );
           } else {
             setProfile(null);
-            setAdminClaim(false);
           }
 
           setLoading(false);
@@ -211,28 +198,46 @@ export function AuthProvider({
   }
 
   async function signInWithGoogle() {
-    if (Platform.OS !== 'web') {
-      throw new Error(
-        'Google Sign-In is currently available on the web version. Native Google authentication will be connected during the Android/iOS build.'
-      );
+    const nativeBridge = (globalThis as any).NativeGoogleAuthBridge;
+
+    if (nativeBridge?.signInWithGoogle) {
+      const idToken = await new Promise<string>((resolve, reject) => {
+        const root = globalThis as any;
+        const cleanup = () => {
+          delete root.__onNativeGoogleSignInSuccess;
+          delete root.__onNativeGoogleSignInError;
+        };
+        root.__onNativeGoogleSignInSuccess = (token: string) => {
+          cleanup();
+          resolve(token);
+        };
+        root.__onNativeGoogleSignInError = (rawError: string) => {
+          cleanup();
+          try {
+            const parsed = JSON.parse(rawError);
+            reject(Object.assign(new Error(parsed.message || 'Google Sign-In failed.'), { code: parsed.code }));
+          } catch {
+            reject(new Error('Google Sign-In failed. Please try again.'));
+          }
+        };
+        try {
+          nativeBridge.signInWithGoogle();
+        } catch (error) {
+          cleanup();
+          reject(error);
+        }
+      });
+
+      const credential = GoogleAuthProvider.credential(idToken);
+      const result = await signInWithCredential(auth, credential);
+      await loadProfile(result.user);
+      return;
     }
 
-    const provider =
-      new GoogleAuthProvider();
-
-    provider.setCustomParameters({
-      prompt: 'select_account',
-    });
-
-    const result =
-      await signInWithPopup(
-        auth,
-        provider
-      );
-
-    await loadProfile(
-      result.user
-    );
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const result = await signInWithPopup(auth, provider);
+    await loadProfile(result.user);
   }
 
   async function sendResetEmail(
@@ -260,9 +265,7 @@ export function AuthProvider({
         profile,
         loading,
         isAdmin:
-          adminClaim ||
-          profile?.role === 'admin' ||
-          isAdminEmail(user?.email),
+          isAdminEmail(user?.email) && user?.emailVerified === true,
         signUp,
         signIn,
         signInWithGoogle,
@@ -274,7 +277,6 @@ export function AuthProvider({
         user,
         profile,
         loading,
-        adminClaim,
       ]
     );
 

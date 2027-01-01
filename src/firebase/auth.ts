@@ -1,24 +1,31 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import * as FirebaseAuth from 'firebase/auth';
+
 import {
   createUserWithEmailAndPassword,
   getAuth,
-  getReactNativePersistence,
   initializeAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  type Auth,
   type User,
 } from 'firebase/auth';
 
 import { firebaseApp } from './firebaseConfig';
 
-let auth;
+const getReactNativePersistence = (FirebaseAuth as any).getReactNativePersistence as
+  | ((storage: typeof AsyncStorage) => any)
+  | undefined;
+
+let auth: Auth;
 
 try {
+  if (!getReactNativePersistence) {
+    throw new Error('React Native Firebase persistence is unavailable in this runtime.');
+  }
   auth = initializeAuth(firebaseApp, {
-    persistence: getReactNativePersistence(
-      AsyncStorage
-    ),
+    persistence: getReactNativePersistence(AsyncStorage),
   });
 } catch {
   auth = getAuth(firebaseApp);

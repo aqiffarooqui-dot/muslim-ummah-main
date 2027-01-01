@@ -1119,12 +1119,12 @@ export default function QuranScreen({
     if (!page) return;
 
     const endIndex = currentSurah.ayahs.findIndex(
-      (ayah) => ayah.number === page[1][page[1].length - 1].number
+      (ayah) => ayah.number === page[1][page[1].length - 1].ayah.number
     );
 
     if (endIndex < 0) return;
 
-    playAyahAudio(page[1][0].number);
+    playAyahAudio(page[1][0].ayah.number);
     pageAudioEndRef.current = endIndex;
   }
 
@@ -1621,7 +1621,7 @@ export default function QuranScreen({
                         const nextIndex = Math.max(0, currentPageIndex - 1);
                         setCurrentPageIndex(nextIndex);
                         const firstAyah = pageGroups[nextIndex]?.[1]?.[0];
-                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.number).catch((err) => console.error('Quran page progress error:', err));
+                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.ayah.number).catch((err) => console.error('Quran page progress error:', err));
                       }}>
                       <Ionicons name="chevron-back" size={18} color="#FFFFFF" />
                       <Text style={styles.pageNavText}>Previous</Text>
@@ -1631,7 +1631,7 @@ export default function QuranScreen({
                         const nextIndex = Math.min(pageGroups.length - 1, currentPageIndex + 1);
                         setCurrentPageIndex(nextIndex);
                         const firstAyah = pageGroups[nextIndex]?.[1]?.[0];
-                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.number).catch((err) => console.error('Quran page progress error:', err));
+                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.ayah.number).catch((err) => console.error('Quran page progress error:', err));
                       }}>
                       <Text style={styles.pageNavText}>Next</Text>
                       <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
@@ -2491,7 +2491,7 @@ const createLegacyStyles = (theme: any) => createThemedStyles(theme, {
   settingsBackdrop: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.58)', justifyContent: 'flex-end', padding: 12,
   },
-  settingsSheet: { maxWidth:420, maxHeight:'72%', alignSelf:'center', width:'92%', marginTop:'auto', marginBottom:'auto',
+  settingsSheet: { maxWidth:420, alignSelf:'center', width:'92%', marginTop:'auto', marginBottom:'auto',
     backgroundColor: '#11141B', borderRadius: 24, padding: 16,
     borderWidth: 1, borderColor: '#2A303C', maxHeight: '82%',
   },
@@ -2763,7 +2763,6 @@ const createLegacyStyles = (theme: any) => createThemedStyles(theme, {
   premiumHistory: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 7,
     gap: 5,
   },
 

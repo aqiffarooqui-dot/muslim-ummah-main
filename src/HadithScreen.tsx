@@ -94,6 +94,19 @@ export default function HadithScreen({ onBack }: { onBack: () => void }) {
   const [bookmarks, setBookmarks] = useState<{ bookIndex: number; chapter: number; hadithNumber: number }[]>([]);
   const book = B[bi];
 
+  const saveProgress = async (hadithNumber: number) => {
+    const progress = {
+      bookId: book.id,
+      bookIndex: bi,
+      bookName: book.name,
+      bookNumber: bookNo,
+      chapterKey,
+      hadithNumber,
+      updatedAt: new Date().toISOString(),
+    };
+    await AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  };
+
   useEffect(() => { (async () => { setBookmarks(await getStored(BOOKMARKS_KEY, [])); })(); }, []);
 
   useEffect(() => {

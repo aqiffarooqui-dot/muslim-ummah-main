@@ -468,13 +468,13 @@ export function getCurrentPrayerWindow(
 
   for (let index = 0; index < obligatory.length; index += 1) {
     const current = obligatory[index];
-    const next = obligatory[index + 1];
+    const currentIndex = prayers.findIndex((prayer) => prayer.key === current.key);
+    const next = currentIndex >= 0 ? prayers[currentIndex + 1] : undefined;
 
     const start = current.minutes * 60;
-    const end =
-      next?.minutes * 60 ??
-      (24 * 60 * 60 +
-        (obligatory[0]?.minutes ?? 0) * 60);
+    const end = next
+      ? next.minutes * 60
+      : 24 * 60 * 60 + (obligatory[0]?.minutes ?? 0) * 60;
 
     const normalizedCurrent =
       current.key === 'Isha' &&
