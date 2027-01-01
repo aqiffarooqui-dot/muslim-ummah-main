@@ -13,7 +13,7 @@ import com.example.data.sync.ApkDownloadManager
 class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
-        ApkDownloadManager.installPendingUpdate(this)
+        ApkDownloadManager.installPendingUpdate(this, requestPermission = false)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
