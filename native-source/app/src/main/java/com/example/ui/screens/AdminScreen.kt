@@ -642,55 +642,26 @@ fun AdminScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
 
-                    // 5 Official Plans
-                    OutlinedButton(
-                        onClick = {
-                            onUpdateSubscription(user.email, true, "7 Days", 7)
-                            selectedUserForEdit = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Grant 7 Days (₹49)")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            onUpdateSubscription(user.email, true, "1 Month", 30)
-                            selectedUserForEdit = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Grant 1 Month (₹129)")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            onUpdateSubscription(user.email, true, "3 Months", 90)
-                            selectedUserForEdit = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Grant 3 Months (₹299)")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            onUpdateSubscription(user.email, true, "9 Months", 270)
-                            selectedUserForEdit = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Grant 9 Months (₹649)")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            onUpdateSubscription(user.email, true, "1 Year", 365)
-                            selectedUserForEdit = null
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Grant 1 Year (₹799)")
+                    // Grant from the same live plan catalogue used by the paywall.
+                    subscriptionPlans.filter { it.isEnabled }.forEach { plan ->
+                        OutlinedButton(
+                            onClick = {
+                                onUpdateSubscription(user.email, true, plan.name, plan.durationDays)
+                                selectedUserForEdit = null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Grant ${plan.name}", fontWeight = FontWeight.SemiBold)
+                                Text(plan.formattedPrice, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
 
                     // Extend if active
