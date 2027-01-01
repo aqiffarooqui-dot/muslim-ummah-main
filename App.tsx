@@ -1604,18 +1604,69 @@ export default function App() {
 
     if (activeTab === 'Quran') {
       return (
-        <QuranScreen
-          onBack={() => {
-            setQuranOpenRequest(null);
-            setActiveTab('Home');
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: theme.background,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 28,
           }}
-          initialSurah={
-            quranOpenRequest?.surahNumber
-          }
-          initialAyah={
-            quranOpenRequest?.ayahNumber
-          }
-        />
+        >
+          <View
+            style={{
+              width: 76,
+              height: 76,
+              borderRadius: 24,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.surface,
+              borderWidth: 1,
+              borderColor: theme.border,
+              marginBottom: 20,
+            }}
+          >
+            <Ionicons name="book-outline" size={34} color={theme.accent} />
+          </View>
+          <Text style={{ color: theme.text, fontSize: 25, fontWeight: '800', textAlign: 'center' }}>
+            Quran
+          </Text>
+          <View
+            style={{
+              marginTop: 12,
+              paddingHorizontal: 14,
+              paddingVertical: 7,
+              borderRadius: 999,
+              backgroundColor: theme.accentSoft,
+              borderWidth: 1,
+              borderColor: theme.border,
+            }}
+          >
+            <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>
+              COMING SOON
+            </Text>
+          </View>
+          <Text style={{ color: theme.textMuted, fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 16 }}>
+            Quran is temporarily unavailable while we improve this feature. Your saved reading progress and bookmarks remain in the app.
+          </Text>
+          <Pressable
+            onPress={() => {
+              setQuranOpenRequest(null);
+              setActiveTab('Home');
+            }}
+            style={{
+              marginTop: 26,
+              paddingHorizontal: 22,
+              paddingVertical: 13,
+              borderRadius: 14,
+              backgroundColor: theme.accent,
+            }}
+          >
+            <Text style={{ color: theme.background, fontSize: 13, fontWeight: '800' }}>
+              Back to Home
+            </Text>
+          </Pressable>
+        </View>
       );
     }
 
