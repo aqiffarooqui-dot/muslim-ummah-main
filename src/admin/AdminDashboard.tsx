@@ -38,9 +38,9 @@ const rawStyles={safe:{flex:1,backgroundColor:'#080A0F'},container:{flex:1,backg
 
 function Stat({ a, v }: { a: string; v: string | number }) {
   return (
-    <View style={rawStyles.stat}>
-      <Text style={rawStyles.label}>{a}</Text>
-      <Text style={rawStyles.statValue}>{v}</Text>
+    <View style={{ width: '48.5%', minHeight: 90, padding: 12, borderRadius: 17, backgroundColor: '#10131A', borderWidth: 1, borderColor: '#20252F' }}>
+      <Text style={{ color: '#747B88', fontSize: 8, fontWeight: '800' }}>{a}</Text>
+      <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900', marginTop: 8 }}>{v}</Text>
     </View>
   );
 }
