@@ -27,6 +27,8 @@ import com.example.data.feature.FeatureControlManager
 import com.example.data.feature.FeatureStatus
 import com.example.data.sync.AppUpdateManager
 import com.example.data.subscription.PlayBillingManager
+import com.example.data.subscription.SubscriptionPricingManager
+import kotlinx.coroutines.launch
 
 sealed class Screen(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector) {
     // 6 Main Navigation Tabs
@@ -63,6 +65,8 @@ fun MainAppScreen(
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val allUsers by viewModel.allUsers.collectAsStateWithLifecycle()
     val appFeatures by FeatureControlManager.features.collectAsStateWithLifecycle()
+    val subscriptionPlans by SubscriptionPricingManager.plansState.collectAsStateWithLifecycle()
+    val pricingScope = rememberCoroutineScope()
     val activeAnnouncement by com.example.data.announcement.AnnouncementManager.activeAnnouncement.collectAsStateWithLifecycle()
 
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
@@ -389,6 +393,17 @@ fun MainAppScreen(
                     },
                     onSearchChange = { viewModel.setAdminUserSearch(it) },
                     onFilterPlanChange = { viewModel.setAdminFilterPlan(it) },
+                    subscriptionPlans = subscriptionPlans,
+                    onPublishPricing = { updatedPlans ->
+                        val adminEmail = uiState.currentUser?.email.orEmpty()
+                        pricingScope.launch {
+                            SubscriptionPricingManager.publishPricingToCloud(updatedPlans, adminEmail)
+                                .onSuccess { viewModel.showStatus("Pricing updated. User-facing plan prices will refresh automatically; Google Play checkout prices remain controlled by Play Console.") }
+                                .onFailure { error ->
+                                    viewModel.showStatus("Pricing update failed: ${error.message ?: "Check admin permissions and internet connection."}")
+                                }
+                        }
+                    },
                     onManageAnnouncements = { currentScreen = Screen.AdminAnnouncements },
                     onReleaseUpdate = {
                         AppUpdateManager.releasePreviewForEveryone { result ->
