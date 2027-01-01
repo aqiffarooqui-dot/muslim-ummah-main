@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,41 +48,53 @@ object SubscriptionPricingManager {
     private val _plansState = MutableStateFlow(DEFAULT_CONFIGS)
     val plansState: StateFlow<List<SubscriptionPlanConfig>> = _plansState.asStateFlow()
 
-    init {
-        // Start listening to live Firestore pricing
-        listenToCloudPricing()
-    }
+    private var pricingListener: ListenerRegistration? = null
+    private var listeningUid: String? = null
 
-    private fun listenToCloudPricing() {
+    /**
+     * Attach the live pricing listener only after Firebase authentication is ready.
+     * Firestore rules protect configuration/pricing from unauthenticated reads.
+     * Rebind when the signed-in account changes so sign-out/sign-in does not leave a dead listener.
+     */
+    @Synchronized
+    fun startListening() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        if (listeningUid == user.uid && pricingListener != null) return
+
+        pricingListener?.remove()
+        pricingListener = null
+        listeningUid = user.uid
+
         try {
-            firestore.collection("configuration").document("pricing")
+            pricingListener = firestore.collection("configuration").document("pricing")
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
                         Log.w(TAG, "Error listening to cloud pricing: ${error.message}")
+                        synchronized(this) {
+                            pricingListener?.remove()
+                            pricingListener = null
+                            listeningUid = null
+                        }
                         return@addSnapshotListener
                     }
                     if (snapshot != null && snapshot.exists()) {
-                        val plansList = mutableListOf<SubscriptionPlanConfig>()
-                        for (defaultPlan in DEFAULT_CONFIGS) {
+                        val plansList = DEFAULT_CONFIGS.map { defaultPlan ->
                             val priceFromCloud = snapshot.getLong("${defaultPlan.id}_price")?.toInt()
                             val enabledFromCloud = snapshot.getBoolean("${defaultPlan.id}_enabled") ?: defaultPlan.isEnabled
                             val badgeFromCloud = snapshot.getString("${defaultPlan.id}_badge") ?: defaultPlan.badge
-
-                            plansList.add(
-                                defaultPlan.copy(
-                                    priceInr = priceFromCloud ?: defaultPlan.priceInr,
-                                    isEnabled = enabledFromCloud,
-                                    badge = badgeFromCloud
-                                )
+                            defaultPlan.copy(
+                                priceInr = priceFromCloud ?: defaultPlan.priceInr,
+                                isEnabled = enabledFromCloud,
+                                badge = badgeFromCloud
                             )
                         }
-                        if (plansList.isNotEmpty()) {
-                            _plansState.value = plansList
-                            Log.d(TAG, "Applied live cloud pricing configuration successfully")
-                        }
+                        _plansState.value = plansList
+                        Log.d(TAG, "Applied live cloud pricing configuration successfully for authenticated user")
                     }
                 }
         } catch (e: Exception) {
+            pricingListener = null
+            listeningUid = null
             Log.w(TAG, "Failed to initialize cloud pricing listener: ${e.message}")
         }
     }
