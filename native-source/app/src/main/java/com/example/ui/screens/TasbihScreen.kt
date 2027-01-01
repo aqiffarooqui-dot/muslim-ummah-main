@@ -29,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.TasbihRecord
 import com.example.data.model.TasbihData
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -95,7 +93,7 @@ fun TasbihScreen(
                         Icon(
                             imageVector = if (uiState.tasbihVibrationEnabled) Icons.Default.Vibration else Icons.Default.Smartphone,
                             contentDescription = "Haptic feedback",
-                            tint = if (uiState.tasbihVibrationEnabled) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (uiState.tasbihVibrationEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -163,7 +161,7 @@ fun TasbihScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            EmeraldPrimary,
+                            MaterialTheme.colorScheme.primary,
                             Color(0xFF074837)
                         )
                     )
@@ -411,7 +409,7 @@ fun TasbihScreen(
                                         text = "${rec.count} (${rec.laps} laps)",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = EmeraldPrimary
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
