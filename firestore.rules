@@ -14,13 +14,26 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && request.auth.token.admin == true;
+        && (
+          request.auth.token.admin == true
+          || (
+            request.auth.token.email == 'aqiffarooqui@gmail.com'
+            && request.auth.token.email_verified == true
+          )
+        );
+    }
+
+
+    match /configuration/{configId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if false;
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
 
-      allow create: if isOwner(userId) && request.resource.data.role == 'user';
+      allow create: if isOwner(userId) && (request.resource.data.role == 'user' || isAdmin());
 
       allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
 
