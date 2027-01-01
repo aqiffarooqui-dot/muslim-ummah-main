@@ -21,8 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.HijriCalendarHelper
 import com.example.data.model.IslamicEvent
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -166,13 +164,13 @@ fun CalendarScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(GoldSecondary.copy(alpha = 0.2f)),
+                            .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Restaurant,
                             contentDescription = "Fasting",
-                            tint = GoldSecondary,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -254,7 +252,7 @@ private fun IslamicEventCard(event: IslamicEvent) {
                 Text(
                     text = event.arabicName,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = EmeraldPrimary,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold
                 )
 
