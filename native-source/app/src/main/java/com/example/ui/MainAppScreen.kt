@@ -168,12 +168,23 @@ fun MainAppScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            val primaryScreens = listOf(Screen.Home, Screen.Quran, Screen.Hadith, Screen.Prayer, Screen.Ramadan, Screen.More)
+            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Hadith, Screen.Prayer, Screen.More)
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .windowInsetsPadding(WindowInsets.navigationBars),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 5.dp
+            ) {
             NavigationBar(
                 modifier = Modifier
                     .testTag("bottom_nav_bar")
-                    .windowInsetsPadding(WindowInsets.navigationBars),
-                tonalElevation = 8.dp
+                    .height(68.dp),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0, 0, 0, 0)
             ) {
                 primaryScreens.forEach { screen ->
                     val isSelected = when (screen) {
@@ -204,10 +215,15 @@ fun MainAppScreen(
                                 contentDescription = screen.label
                             )
                         },
-                        label = { Text(text = screen.label) },
+                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) }) else null,
+                        alwaysShowLabel = false,
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer
+                        ),
                         modifier = Modifier.testTag("nav_${screen.route}")
                     )
                 }
+            }
             }
         }
     ) { innerPadding ->
