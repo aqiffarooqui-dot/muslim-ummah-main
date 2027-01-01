@@ -109,7 +109,7 @@ fun HomeScreen(
                                 ) {
                                     Text(
                                         text = "👑 ADMIN",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Color(0xFF19362E),
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -137,7 +137,7 @@ fun HomeScreen(
                             shape = CircleShape,
                             color = if (uiState.isAdmin) Color(0xFFFFD54F).copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(48.dp)
                                 .testTag("home_user_account_btn")
                         ) {
                             Box(contentAlignment = Alignment.Center) {
