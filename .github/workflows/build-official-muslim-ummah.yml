@@ -28,7 +28,7 @@ concurrency:
 jobs:
   build-and-release:
     name: Build, verify and publish official source APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Checkout official Android source
@@ -59,12 +59,6 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > source/my-upload-key.jks
           test -s source/my-upload-key.jks
-
-      - name: Install musl runtime for Room KSP SQLite verifier
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y musl
-          test -e /lib/ld-musl-x86_64.so.1 || test -e /usr/lib/ld-musl-x86_64.so.1
 
       - name: Build signed release APK
         working-directory: source
