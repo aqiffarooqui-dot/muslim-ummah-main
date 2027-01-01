@@ -1,8 +1,8 @@
 {
   "channel": "preview",
-  "latestVersion": "1.0.5",
-  "latestVersionCode": 6,
-  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.5-beta.33/app-release.apk",
+  "latestVersion": "1.0.6",
+  "latestVersionCode": 7,
+  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.6-beta.37/app-release.apk",
   "isMandatory": false,
   "whatsNew": [
     "Beta preview for owner testing before public release.",
