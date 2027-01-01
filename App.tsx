@@ -12,6 +12,8 @@ import {
 
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from './src/firebase/firestore';
 
 import QuranScreen from './QuranScreen';
 import QuranBookmarksScreen from './src/QuranBookmarksScreen';
@@ -166,6 +168,48 @@ export default function App() {
     loadQuranProgress();
     loadPrayerData();
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      doc(db, 'configuration', 'feature_flags'),
+      snapshot => {
+        const remote = snapshot.exists() ? (snapshot.data().statuses || {}) : {};
+        setFeatureStatuses({
+          quran: 'COMING_SOON',
+          ai: 'COMING_SOON',
+          ...remote,
+        });
+      },
+      error => {
+        console.warn('Feature configuration could not be loaded:', error);
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  const featureStatus = (id: string) =>
+    String(featureStatuses[id] || (id === 'quran' || id === 'ai' ? 'COMING_SOON' : 'ENABLED')).toUpperCase();
+
+  const renderFeatureGate = (id: string, title: string, onBack: () => void) => {
+    const status = featureStatus(id);
+    if (status === 'ENABLED') return null;
+    const comingSoon = status === 'COMING_SOON';
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 }}>
+        <Ionicons name={comingSoon ? 'time-outline' : 'lock-closed-outline'} size={38} color={theme.accent} />
+        <Text style={{ color: theme.text, fontSize: 23, fontWeight: '800', marginTop: 16, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1, marginTop: 10 }}>
+          {comingSoon ? 'COMING SOON' : 'TEMPORARILY DISABLED'}
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 21, textAlign: 'center', marginTop: 14 }}>
+          {comingSoon ? 'This feature is being prepared and will be available in a future update.' : 'This feature is currently unavailable.'}
+        </Text>
+        <Pressable onPress={onBack} style={{ marginTop: 24, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 13, backgroundColor: theme.accent }}>
+          <Text style={{ color: theme.background, fontSize: 12, fontWeight: '800' }}>Back</Text>
+        </Pressable>
+      </View>
+    );
+  };
 
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -1566,8 +1610,8 @@ export default function App() {
     }
 
 
-    if (showDuas) return <DuasScreen onBack={() => setShowDuas(false)} />;
-    if (showCalendar) return <IslamicCalendarScreen onBack={() => setShowCalendar(false)} />;
+    if (showDuas) return renderFeatureGate('duas', 'Duas & Azkar', () => setShowDuas(false)) || <DuasScreen onBack={() => setShowDuas(false)} />;
+    if (showCalendar) return renderFeatureGate('calendar', 'Islamic Calendar', () => setShowCalendar(false)) || <IslamicCalendarScreen onBack={() => setShowCalendar(false)} />;
 
     if (showProfile) {
       return (
@@ -1603,71 +1647,22 @@ export default function App() {
     }
 
     if (activeTab === 'Quran') {
-      return (
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: theme.background,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 28,
-          }}
-        >
-          <View
-            style={{
-              width: 76,
-              height: 76,
-              borderRadius: 24,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: theme.surface,
-              borderWidth: 1,
-              borderColor: theme.border,
-              marginBottom: 20,
-            }}
-          >
-            <Ionicons name="book-outline" size={34} color={theme.accent} />
-          </View>
-          <Text style={{ color: theme.text, fontSize: 25, fontWeight: '800', textAlign: 'center' }}>
-            Quran
-          </Text>
-          <View
-            style={{
-              marginTop: 12,
-              paddingHorizontal: 14,
-              paddingVertical: 7,
-              borderRadius: 999,
-              backgroundColor: theme.accentSoft,
-              borderWidth: 1,
-              borderColor: theme.border,
-            }}
-          >
-            <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>
-              COMING SOON
-            </Text>
-          </View>
-          <Text style={{ color: theme.textMuted, fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 16 }}>
-            Quran is temporarily unavailable while we improve this feature. Your saved reading progress and bookmarks remain in the app.
-          </Text>
-          <Pressable
-            onPress={() => {
+      if (featureStatus('quran') === 'ENABLED') {
+        return (
+          <QuranScreen
+            onBack={() => {
               setQuranOpenRequest(null);
               setActiveTab('Home');
             }}
-            style={{
-              marginTop: 26,
-              paddingHorizontal: 22,
-              paddingVertical: 13,
-              borderRadius: 14,
-              backgroundColor: theme.accent,
-            }}
-          >
-            <Text style={{ color: theme.background, fontSize: 13, fontWeight: '800' }}>
-              Back to Home
-            </Text>
-          </Pressable>
-        </View>
-      );
+            initialSurah={quranOpenRequest?.surahNumber}
+            initialAyah={quranOpenRequest?.ayahNumber}
+          />
+        );
+      }
+      return renderFeatureGate('quran', 'Quran', () => {
+        setQuranOpenRequest(null);
+        setActiveTab('Home');
+      });
     }
 
     if (activeTab === 'Prayer') {
