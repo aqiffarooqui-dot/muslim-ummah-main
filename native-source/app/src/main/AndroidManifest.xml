@@ -45,6 +45,14 @@
         </service>
 
         <receiver
+            android:name=".data.sync.ApkDownloadCompletedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".ui.util.PrayerAlarmReceiver"
             android:exported="false" />
 
