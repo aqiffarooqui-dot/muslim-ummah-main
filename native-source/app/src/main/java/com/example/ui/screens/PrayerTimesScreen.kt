@@ -20,8 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.CalculationMethod
 import com.example.data.model.JuristicMethod
 import com.example.data.model.PrayerTime
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -164,7 +162,7 @@ fun PrayerTimesScreen(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = "Info",
-                            tint = EmeraldPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -309,7 +307,7 @@ private fun PrayerTimeDetailCard(
                             else -> Icons.Default.Bedtime
                         },
                         contentDescription = prayer.name,
-                        tint = if (isNext) EmeraldPrimary else contentColor,
+                        tint = if (isNext) MaterialTheme.colorScheme.primary else contentColor,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -328,7 +326,7 @@ private fun PrayerTimeDetailCard(
                             Spacer(modifier = Modifier.width(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = EmeraldPrimary
+                                color = MaterialTheme.colorScheme.primary
                             ) {
                                 Text(
                                     text = "NEXT",
