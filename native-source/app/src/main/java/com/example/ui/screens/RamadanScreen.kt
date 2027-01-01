@@ -1,51 +1,85 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.data.model.PrayerCalculator
 import com.example.ui.viewmodel.MuslimUiState
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+
+private data class RamadanDay(
+    val dayNumber: Int,
+    val date: LocalDate,
+    val sehriEnds: String,
+    val iftar: String
+)
+
+private val RAMADAN_2027_START = LocalDate.of(2027, 2, 9)
+private val RAMADAN_2027_DAYS = 30
 
 @Composable
 fun RamadanScreen(
     uiState: MuslimUiState,
     modifier: Modifier = Modifier
 ) {
-    val hijri = uiState.currentHijriDate
-    val isRamadan = hijri.monthNumber == 9
-    val targetYear = if (hijri.monthNumber >= 9 && !isRamadan) hijri.year + 1 else hijri.year
-    val heading = if (isRamadan) "Ramadan Mubarak" else "Ramadan $targetYear"
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.getSharedPreferences("muslim_ummah_ramadan", android.content.Context.MODE_PRIVATE)
+    }
+    val schedule = remember(uiState.selectedCity, uiState.calculationMethod, uiState.juristicMethod) {
+        buildRamadan2027Schedule(uiState)
+    }
+    val completedFasts = remember(prefs) {
+        mutableStateListOf<String>().apply {
+            addAll(prefs.getStringSet("completed_fasts", emptySet()) ?: emptySet())
+        }
+    }
+    val taraweehNights = remember(prefs) {
+        mutableStateListOf<String>().apply {
+            addAll(prefs.getStringSet("taraweeh_nights", emptySet()) ?: emptySet())
+        }
+    }
+    val worshipNights = remember(prefs) {
+        mutableStateListOf<String>().apply {
+            addAll(prefs.getStringSet("worship_nights", emptySet()) ?: emptySet())
+        }
+    }
+    var assetsText by remember(prefs) { mutableStateOf(prefs.getString("zakat_assets", "") ?: "") }
+    var liabilitiesText by remember(prefs) { mutableStateOf(prefs.getString("zakat_liabilities", "") ?: "") }
+    var nisabText by remember(prefs) { mutableStateOf(prefs.getString("zakat_nisab", "") ?: "") }
+
+    val netWealth = (assetsText.toAmount() - liabilitiesText.toAmount()).coerceAtLeast(0.0)
+    val nisab = nisabText.toAmount()
+    val zakatDue = nisab > 0.0 && netWealth >= nisab
+    val zakatAmount = if (zakatDue) netWealth * 0.025 else 0.0
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, dd MMM", Locale.ENGLISH) }
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("ramadan_screen"),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 104.dp),
+        modifier = modifier.fillMaxSize().testTag("ramadan_screen"),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
+            Text("Ramadan", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text(
-                text = "Ramadan",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "A calmer, more intentional Ramadan experience",
+                "Ramadan 1448 AH • Planning calendar for 2027",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -54,165 +88,201 @@ fun RamadanScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF102F35), Color(0xFF145A50), Color(0xFF243B58))
-                            )
-                        )
-                        .padding(22.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.NightsStay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("RAMADAN 2027 • INDIA ESTIMATE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text("9 February – 10 March 2027", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Tentative 30-day planning range. The first fast may begin a day earlier or later depending on the local crescent sighting. Update your dates according to your local Ruet-e-Hilal committee or mosque announcement.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f))
+                    Text("Timings calculated for ${uiState.selectedCity.name}", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Method: ${uiState.calculationMethod.title} • Asr: ${uiState.juristicMethod.title}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+        }
+
+        item {
+            SectionHeading("Suhoor & Iftar timetable", "Daily Fajr and Maghrib estimates for the selected location.")
+        }
+        item {
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("RAMADAN DAY", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("SEHRI ENDS • IFTAR", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                    HorizontalDivider()
+                    schedule.forEach { day ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = Color.White.copy(alpha = 0.13f)
-                            ) {
-                                Text(
-                                    text = if (isRamadan) "THE BLESSED MONTH" else "GETTING READY",
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                    color = Color(0xFFE8D6A3),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp
-                                )
+                            Column(Modifier.weight(1f)) {
+                                Text("Day ${day.dayNumber}", fontWeight = FontWeight.Bold)
+                                Text(day.date.format(dateFormatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Icon(
-                                imageVector = Icons.Default.NightsStay,
-                                contentDescription = "Crescent moon",
-                                tint = Color(0xFFE8D6A3),
-                                modifier = Modifier.size(34.dp)
-                            )
+                            Text(day.sehriEnds, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.width(18.dp))
+                            Text(day.iftar, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                         }
-                        Text(
-                            text = heading,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "رمضان كريم",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFE8D6A3),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = if (isRamadan)
-                                "May this month bring peace, patience and barakah."
-                            else
-                                "Your dedicated Ramadan space is taking shape. We are preparing thoughtful tools for the month ahead.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.88f)
-                        )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
-                        Text(
-                            text = "Current Hijri date: ${hijri.day} ${hijri.monthName} ${hijri.year} AH",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White.copy(alpha = 0.9f)
-                        )
                     }
                 }
             }
         }
 
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Coming soon",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.width(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
+            SectionHeading("My fasting tracker", "Saved privately on this device. Mark a fast only after the day is complete.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${completedFasts.size} of 30 fasts marked complete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    LinearProgressIndicator(
+                        progress = { completedFasts.size / 30f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    schedule.forEach { day ->
+                        val key = day.date.toString()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = key in completedFasts,
+                                onCheckedChange = { checked ->
+                                    if (checked) completedFasts.add(key) else completedFasts.remove(key)
+                                    prefs.edit().putStringSet("completed_fasts", completedFasts.toSet()).apply()
+                                }
+                            )
+                            Text("Day ${day.dayNumber} • ${day.date.format(dateFormatter)}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionHeading("Taraweeh & last ten nights", "A personal checklist, not a prescribed number of rak'ahs or a religious ruling.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Taraweeh log", fontWeight = FontWeight.Bold)
+                    (1..30).forEach { night ->
+                        val key = night.toString()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = key in taraweehNights,
+                                onCheckedChange = { checked ->
+                                    if (checked) taraweehNights.add(key) else taraweehNights.remove(key)
+                                    prefs.edit().putStringSet("taraweeh_nights", taraweehNights.toSet()).apply()
+                                }
+                            )
+                            Text("Night ${night} • ${if (night >= 21) "Last ten nights" else "Ramadan"}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                    Text("Last ten nights reflection", fontWeight = FontWeight.Bold)
+                    Text("Tick a night after your worship and reflection. Laylat al-Qadr is sought throughout the last ten nights, especially the odd nights; do not treat a single date as guaranteed.")
+                    (21..30).forEach { night ->
+                        val key = night.toString()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = key in worshipNights,
+                                onCheckedChange = { checked ->
+                                    if (checked) worshipNights.add(key) else worshipNights.remove(key)
+                                    prefs.edit().putStringSet("worship_nights", worshipNights.toSet()).apply()
+                                }
+                            )
+                            Text("Night ${night}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionHeading("Ramadan duas", "Authentic wording with references; no fixed spoken formula is required for the intention to fast.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("At Iftar", fontWeight = FontWeight.Bold)
+                    Text("ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ", style = MaterialTheme.typography.titleMedium)
+                    Text("The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Reference: Sunan Abi Dawud 2357", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    Text("A Qur'anic supplication", fontWeight = FontWeight.Bold)
+                    Text("رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", style = MaterialTheme.typography.titleMedium)
+                    Text("Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.")
+                    Text("Reference: Qur'an 2:201", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = "IN DEVELOPMENT",
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Bold
+                        "Fasting intention is in the heart. This app does not prescribe a compulsory verbal niyyah or a special fixed suhoor dua.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            Text(
-                text = "These tools are previews, not active features yet.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         item {
-            RamadanFeatureCard(
-                icon = Icons.Default.WbTwilight,
-                title = "Suhoor & Iftar",
-                subtitle = "Location-based daily timings and clear countdowns."
-            )
-        }
-        item {
-            RamadanFeatureCard(
-                icon = Icons.Default.CalendarMonth,
-                title = "Ramadan Calendar",
-                subtitle = "Daily fasting schedule with locally confirmed dates."
-            )
-        }
-        item {
-            RamadanFeatureCard(
-                icon = Icons.Default.CheckCircle,
-                title = "Fasting & Good Deeds",
-                subtitle = "A private daily tracker for fasts, prayers and personal goals."
-            )
-        }
-        item {
-            RamadanFeatureCard(
-                icon = Icons.Default.Bedtime,
-                title = "Taraweeh & Night Worship",
-                subtitle = "Prayer planning and a simple last-ten-nights checklist."
-            )
-        }
-        item {
-            RamadanFeatureCard(
-                icon = Icons.Default.VolunteerActivism,
-                title = "Ramadan Duas",
-                subtitle = "Carefully reviewed duas for suhoor, iftar and daily reflection."
-            )
-        }
-        item {
-            RamadanFeatureCard(
-                icon = Icons.Default.Favorite,
-                title = "Zakat & Giving",
-                subtitle = "A transparent giving planner with clear calculation guidance."
-            )
-        }
-
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = "Calendar note",
-                        tint = MaterialTheme.colorScheme.primary
+            SectionHeading("Zakat planner", "A planning aid only. Enter your own current nisab threshold and eligible assets.")
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = assetsText,
+                        onValueChange = { assetsText = it.filter { ch -> ch.isDigit() || ch == '.' }; prefs.edit().putString("zakat_assets", assetsText).apply() },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Eligible zakatable assets (₹)") },
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                        singleLine = true
                     )
-                    Spacer(Modifier.width(12.dp))
+                    OutlinedTextField(
+                        value = liabilitiesText,
+                        onValueChange = { liabilitiesText = it.filter { ch -> ch.isDigit() || ch == '.' }; prefs.edit().putString("zakat_liabilities", liabilitiesText).apply() },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Short-term eligible liabilities (₹)") },
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = nisabText,
+                        onValueChange = { nisabText = it.filter { ch -> ch.isDigit() || ch == '.' }; prefs.edit().putString("zakat_nisab", nisabText).apply() },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Current nisab threshold (₹) — enter manually") },
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                        singleLine = true
+                    )
+                    HorizontalDivider()
+                    Text("Net entered amount: ₹${netWealth.formatIndian()}", fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = "Ramadan begins according to the verified local moon sighting. Any dates shown by the app will be marked as estimates until confirmed by a trusted local authority.",
+                        if (nisab <= 0.0) "Enter a current nisab value to check the estimate."
+                        else if (zakatDue) "Indicative 2.5% calculation: ₹${zakatAmount.formatIndian()}"
+                        else "Entered net amount is below the nisab value supplied.",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "This estimate does not determine which assets, debts, business stock, gold/silver, or zakat year apply to your circumstances. Confirm eligibility, hawl and calculation with a qualified scholar. Nisab changes with market prices; no live market value is assumed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        item {
+            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "Prayer times are calculated from the selected city, calculation method and Asr setting. Fajr is used as the suhoor cut-off and Maghrib as the iftar time. Local mosques may apply precautionary adjustments; follow your trusted local timetable. All 2027 dates remain provisional until the local moon sighting.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -223,62 +293,39 @@ fun RamadanScreen(
 }
 
 @Composable
-private fun RamadanFeatureCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(23.dp)
-                )
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.tertiaryContainer
-            ) {
-                Text(
-                    text = "Soon",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+private fun SectionHeading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+private fun buildRamadan2027Schedule(uiState: MuslimUiState): List<RamadanDay> {
+    val zone = runCatching {
+        uiState.selectedCity.timezoneId?.takeIf { it.isNotBlank() }?.let { ZoneId.of(it) }
+            ?: ZoneOffset.ofTotalSeconds((uiState.selectedCity.timezoneOffsetHours * 3600.0).toInt())
+    }.getOrDefault(ZoneOffset.ofHoursMinutes(5, 30))
+    return (0 until RAMADAN_2027_DAYS).map { index ->
+        val date = RAMADAN_2027_START.plusDays(index.toLong())
+        val localNoon = date.atTime(12, 0).atZone(zone)
+        val calendar = Calendar.getInstance(TimeZone.getTimeZone(zone)).apply {
+            clear()
+            set(date.year, date.monthValue - 1, date.dayOfMonth, 12, 0, 0)
+        }
+        val offsetHours = zone.rules.getOffset(localNoon.toInstant()).totalSeconds / 3600.0
+        val times = PrayerCalculator.calculateTimes(
+            calendar = calendar,
+            latitude = uiState.selectedCity.latitude,
+            longitude = uiState.selectedCity.longitude,
+            timezoneOffsetHours = offsetHours,
+            method = uiState.calculationMethod,
+            juristic = uiState.juristicMethod,
+            nowMillis = localNoon.toInstant().toEpochMilli(),
+            timezoneId = zone.id
+        )
+        RamadanDay(index + 1, date, times.fajr.timeString, times.maghrib.timeString)
+    }
+}
+
+private fun String.toAmount(): Double = toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+private fun Double.formatIndian(): String = String.format(Locale("en", "IN"), "%,.2f", this)
