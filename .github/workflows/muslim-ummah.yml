@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish signed APK as GitHub Release v1.0.3"
+        description: "Publish signed APK as GitHub Release v1.0.4-beta.1"
         required: true
         default: false
         type: boolean
@@ -186,11 +186,12 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: Muslim Ummah v1.0.3
+          tag_name: v1.0.4-beta.1
+          name: Muslim Ummah v1.0.4-beta.1
           body: |
-            Muslim Ummah v1.0.3 signed Android release.
+            Muslim Ummah v1.0.4-beta.1 signed Android beta release.
             Bundles the production app inside the APK for offline startup and local app data.
-            Includes the latest Quran/Hadith fixes.
+            Includes the current integration fixes. Quran remains temporarily disabled and marked Coming Soon.
+          prerelease: true
           files: native-android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
