@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.Dua
 import com.example.data.model.DuaRepository
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,7 +221,7 @@ private fun DuaCardItem(
                         Icon(
                             imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = "Bookmark",
-                            tint = if (isBookmarked) GoldSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (isBookmarked) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -257,7 +255,7 @@ private fun DuaCardItem(
             Text(
                 text = dua.transliteration,
                 style = MaterialTheme.typography.bodySmall,
-                color = EmeraldPrimary,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
 
