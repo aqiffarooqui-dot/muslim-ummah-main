@@ -525,20 +525,36 @@ fun AdminScreen(
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             var priceText by remember(plan.priceInr) { mutableStateOf(plan.priceInr.toString()) }
-                            OutlinedTextField(
-                                value = priceText,
-                                onValueChange = {
-                                    priceText = it.filter { ch -> ch.isDigit() }
-                                    val newPrice = priceText.toIntOrNull() ?: plan.priceInr
-                                    editablePlans = editablePlans.map { p ->
-                                        if (p.id == plan.id) p.copy(priceInr = newPrice) else p
-                                    }
-                                },
-                                prefix = { Text("₹") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                singleLine = true,
-                                modifier = Modifier.width(110.dp)
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = priceText,
+                                    onValueChange = {
+                                        priceText = it.filter { ch -> ch.isDigit() }
+                                        val newPrice = priceText.toIntOrNull() ?: plan.priceInr
+                                        editablePlans = editablePlans.map { p ->
+                                            if (p.id == plan.id) p.copy(priceInr = newPrice) else p
+                                        }
+                                    },
+                                    prefix = { Text("₹") },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    modifier = Modifier.width(112.dp)
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Show plan", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Switch(
+                                        checked = plan.isEnabled,
+                                        onCheckedChange = { enabled ->
+                                            editablePlans = editablePlans.map { p ->
+                                                if (p.id == plan.id) p.copy(isEnabled = enabled) else p
+                                            }
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
