@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.ai.AiMessage
 import com.example.data.ai.AiMode
 import com.example.data.ai.MuslimUmmahAiEngine
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 import kotlinx.coroutines.launch
 
@@ -91,7 +89,7 @@ fun MuslimUmmahAiScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -109,7 +107,7 @@ fun MuslimUmmahAiScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = if (uiState.isPremium) GoldSecondary else MaterialTheme.colorScheme.primaryContainer
+                                    color = if (uiState.isPremium) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primaryContainer
                                 ) {
                                     Text(
                                         text = if (uiState.isPremium) "PRO VERIFIED" else "FREE TIER",
@@ -220,7 +218,7 @@ fun MuslimUmmahAiScreen(
                                         Icon(
                                             imageVector = Icons.Default.Send,
                                             contentDescription = "Send",
-                                            tint = EmeraldPrimary
+                                            tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
@@ -254,7 +252,7 @@ fun MuslimUmmahAiScreen(
                         modifier = Modifier.padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = EmeraldPrimary)
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Consulting verified Islamic references...",
@@ -311,7 +309,7 @@ private fun AiResponseCard(msg: AiMessage) {
                         text = "Muslim Ummah AI",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
