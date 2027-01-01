@@ -1,6 +1,7 @@
 {
-  "latestVersion": "1.0.2",
-  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.2-beta.14/app-release.apk",
+  "latestVersion": "1.0.3",
+  "latestVersionCode": 4,
+  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.3-beta.18/app-release.apk",
   "isMandatory": false,
   "whatsNew": [
     "Bug fixes and stability improvements.",
