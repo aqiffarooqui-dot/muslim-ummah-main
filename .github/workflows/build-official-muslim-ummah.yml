@@ -81,7 +81,27 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          ACTUAL_SHA1="$(grep 'certificate SHA-1 digest:' apk-signature.txt | head -n 1 | awk '{print tolower($NF)}')"
+          CONFIG_SHA1="$(python3 - <<'PY'
+          import json
+          with open("app/google-services.json", encoding="utf-8") as f:
+              data = json.load(f)
+          package = "com.aistudio.muslimpro.mupv"
+          for client in data.get("client", []):
+              info = client.get("client_info", {})
+              android = info.get("android_client_info", {})
+              if android.get("package_name") == package:
+                  for oauth in client.get("oauth_client", []):
+                      if oauth.get("client_type") == 1 and oauth.get("android_info", {}).get("package_name") == package:
+                          print(oauth["android_info"]["certificate_hash"].replace(":", "").lower())
+                          raise SystemExit(0)
+          raise SystemExit("No Android OAuth client found for package " + package)
+          PY
+          )"
+          echo "APK signing SHA-1: $ACTUAL_SHA1"
+          echo "google-services Android OAuth SHA-1: $CONFIG_SHA1"
+          test "$ACTUAL_SHA1" = "$CONFIG_SHA1" || { echo "::error::Google Sign-In SHA-1 mismatch. Register the release certificate SHA-1 in Firebase and download a fresh google-services.json."; exit 1; }
           sha256sum "$APK" | tee apk-sha256.txt
 
       - name: Prepare release metadata
