@@ -17,8 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @Composable
@@ -69,7 +67,7 @@ fun MoreHubScreen(
                 title = "🌿 My Journey",
                 subtitle = "Private statistics: Quran reading time, Khatam, prayers & Tasbih",
                 icon = Icons.Default.Timeline,
-                accentColor = EmeraldPrimary,
+                accentColor = MaterialTheme.colorScheme.primary,
                 onClick = { onNavigate("my_journey") }
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -81,7 +79,7 @@ fun MoreHubScreen(
                 title = "Digital Tasbih Counter",
                 subtitle = "SubhanAllah, Alhamdulillah, Allahu Akbar circular counter with haptics",
                 icon = Icons.Default.RadioButtonChecked,
-                accentColor = EmeraldPrimary,
+                accentColor = MaterialTheme.colorScheme.primary,
                 onClick = { onNavigate("tasbih") }
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -142,7 +140,7 @@ fun MoreHubScreen(
                     title = "👑 Super Admin Console",
                     subtitle = "User database, subscription manager & analytics for aqiffarooqui@gmail.com",
                     icon = Icons.Default.AdminPanelSettings,
-                    accentColor = GoldSecondary,
+                    accentColor = MaterialTheme.colorScheme.secondary,
                     isHighlight = true,
                     onClick = { onNavigate("admin") }
                 )
