@@ -177,6 +177,11 @@ export default function App() {
         setFeatureStatuses({
           quran: 'COMING_SOON',
           ai: 'COMING_SOON',
+          ramadan: 'COMING_SOON',
+          tasbih: 'COMING_SOON',
+          names: 'COMING_SOON',
+          qada: 'COMING_SOON',
+          journey: 'COMING_SOON',
           ...remote,
         });
       },
@@ -188,7 +193,7 @@ export default function App() {
   }, []);
 
   const featureStatus = (id: string) =>
-    String(featureStatuses[id] || (id === 'quran' || id === 'ai' ? 'COMING_SOON' : 'ENABLED')).toUpperCase();
+    String(featureStatuses[id] || (['quran', 'ai', 'ramadan', 'tasbih', 'names', 'qada', 'journey'].includes(id) ? 'COMING_SOON' : 'ENABLED')).toUpperCase();
 
   const renderFeatureGate = (id: string, title: string, onBack: () => void) => {
     const status = featureStatus(id);
@@ -1632,6 +1637,8 @@ export default function App() {
     }
 
     if (showBookmarks) {
+      const quranGate = renderFeatureGate('quran', 'Quran', closeBookmarks);
+      if (quranGate) return quranGate;
       return (
         <QuranBookmarksScreen
           onBack={closeBookmarks}
