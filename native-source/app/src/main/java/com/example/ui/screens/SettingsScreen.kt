@@ -898,7 +898,7 @@ fun SettingsScreen(
 
                     item {
                         Text(
-                            text = "Version: 1.0.0 (Build 1) • Production",
+                            text = "Version: ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) • Beta / Early Access",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
