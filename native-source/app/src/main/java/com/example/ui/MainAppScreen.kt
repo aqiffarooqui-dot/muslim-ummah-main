@@ -144,6 +144,8 @@ fun MainAppScreen(
     }
 
     LaunchedEffect(uiState.currentUser?.uid) {
+        // Firestore pricing reads require authentication; bind the live listener after sign-in.
+        SubscriptionPricingManager.startListening()
         // Resolve the correct public or owner-preview OTA channel after auth state is ready.
         AppUpdateManager.checkForUpdates()
         if (!uiState.currentUser?.uid.isNullOrBlank()) {
