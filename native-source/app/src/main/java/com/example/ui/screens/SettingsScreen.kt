@@ -35,6 +35,9 @@ import com.example.ui.theme.AppThemeType
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
+import com.example.BuildConfig
+import com.example.data.sync.AppUpdateManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun SettingsScreen(
@@ -53,6 +56,7 @@ fun SettingsScreen(
     onSetDailyReminders: (Boolean, Boolean, Boolean) -> Unit = { _, _, _ -> },
     onSetTahajjudReminder: (Boolean) -> Unit = {},
     onSignOut: () -> Unit = {},
+    onCheckForUpdates: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showCityDialog by remember { mutableStateOf(false) }
@@ -500,11 +504,30 @@ fun SettingsScreen(
                     Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsRowItem(
                         title = "App Version",
-                        subtitle = "Muslim Ummah v1.0.0 (Production)",
+                        subtitle = "Muslim Ummah v${BuildConfig.VERSION_NAME} (Beta / Early Access)",
                         icon = Icons.Default.Smartphone,
                         onClick = { showAboutDialog = true }
                     )
                 }
+            }
+
+            val updateCheckMessage by AppUpdateManager.checkMessage.collectAsStateWithLifecycle()
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onCheckForUpdates,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.SystemUpdate, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Check for new update")
+            }
+            updateCheckMessage?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(18.dp))
