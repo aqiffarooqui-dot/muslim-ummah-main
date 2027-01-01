@@ -42,6 +42,7 @@ fun QiblaScreen(
     onResetOffset: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val compassAccent = MaterialTheme.colorScheme.primary
     val qiblaDirection = uiState.qiblaDirection
     val currentAzimuth = uiState.compassAzimuth
     val isAligned = uiState.isQiblaAligned
@@ -229,7 +230,7 @@ fun QiblaScreen(
                         val endY = center.y + radius * sin(angleRad).toFloat()
 
                         drawLine(
-                            color = if (isCardinal) MaterialTheme.colorScheme.primary else Color(0xFF9EAFA8),
+                            color = if (isCardinal) compassAccent else Color(0xFF9EAFA8),
                             start = Offset(startX, startY),
                             end = Offset(endX, endY),
                             strokeWidth = if (isCardinal) 3.dp.toPx() else if (isMajor) 2.dp.toPx() else 1.dp.toPx()
@@ -317,7 +318,7 @@ fun QiblaScreen(
 
                 drawPath(
                     path = arrowPath,
-                    color = if (isAligned) MaterialTheme.colorScheme.primary else Color(0xFF2C3E50)
+                    color = if (isAligned) compassAccent else Color(0xFF2C3E50)
                 )
 
                 drawCircle(
