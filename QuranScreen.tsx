@@ -1631,7 +1631,7 @@ export default function QuranScreen({
                         const nextIndex = Math.min(pageGroups.length - 1, currentPageIndex + 1);
                         setCurrentPageIndex(nextIndex);
                         const firstAyah = pageGroups[nextIndex]?.[1]?.[0];
-                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.number).catch((err) => console.error('Quran page progress error:', err));
+                        if (firstAyah) saveQuranProgress(currentSurah.number, firstAyah.ayah.number).catch((err) => console.error('Quran page progress error:', err));
                       }}>
                       <Text style={styles.pageNavText}>Next</Text>
                       <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
