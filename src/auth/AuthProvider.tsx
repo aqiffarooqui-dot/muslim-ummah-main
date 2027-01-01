@@ -211,28 +211,46 @@ export function AuthProvider({
   }
 
   async function signInWithGoogle() {
-    if (Platform.OS !== 'web') {
-      throw new Error(
-        'Google Sign-In is currently available on the web version. Native Google authentication will be connected during the Android/iOS build.'
-      );
+    const nativeBridge = (globalThis as any).NativeGoogleAuthBridge;
+
+    if (nativeBridge?.signInWithGoogle) {
+      const idToken = await new Promise<string>((resolve, reject) => {
+        const root = globalThis as any;
+        const cleanup = () => {
+          delete root.__onNativeGoogleSignInSuccess;
+          delete root.__onNativeGoogleSignInError;
+        };
+        root.__onNativeGoogleSignInSuccess = (token: string) => {
+          cleanup();
+          resolve(token);
+        };
+        root.__onNativeGoogleSignInError = (rawError: string) => {
+          cleanup();
+          try {
+            const parsed = JSON.parse(rawError);
+            reject(Object.assign(new Error(parsed.message || 'Google Sign-In failed.'), { code: parsed.code }));
+          } catch {
+            reject(new Error('Google Sign-In failed. Please try again.'));
+          }
+        };
+        try {
+          nativeBridge.signInWithGoogle();
+        } catch (error) {
+          cleanup();
+          reject(error);
+        }
+      });
+
+      const credential = GoogleAuthProvider.credential(idToken);
+      const result = await signInWithCredential(auth, credential);
+      await loadProfile(result.user);
+      return;
     }
 
-    const provider =
-      new GoogleAuthProvider();
-
-    provider.setCustomParameters({
-      prompt: 'select_account',
-    });
-
-    const result =
-      await signInWithPopup(
-        auth,
-        provider
-      );
-
-    await loadProfile(
-      result.user
-    );
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const result = await signInWithPopup(auth, provider);
+    await loadProfile(result.user);
   }
 
   async function sendResetEmail(
