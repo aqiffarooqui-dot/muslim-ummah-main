@@ -37,8 +37,6 @@ import com.example.data.model.HadithBook
 import com.example.data.model.HadithChapter
 import com.example.data.model.HadithItem
 import com.example.data.model.HadithRepository
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -405,7 +403,7 @@ fun HadithScreen(
                                 if (lastChap != null) selectedChapter = lastChap
                             },
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = EmeraldPrimary.copy(alpha = 0.12f))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                     ) {
                         Row(
                             modifier = Modifier
@@ -415,7 +413,7 @@ fun HadithScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = EmeraldPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -428,7 +426,7 @@ fun HadithScreen(
                                     text = "CONTINUE READING",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "${uiState.lastHadithPosition.bookName} • ${uiState.lastHadithPosition.hadithNumber}",
@@ -441,7 +439,7 @@ fun HadithScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Resume", tint = EmeraldPrimary)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Resume", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Spacer(modifier = Modifier.height(14.dp))
@@ -642,14 +640,14 @@ private fun HadithCollectionCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = EmeraldPrimary.copy(alpha = 0.15f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                 modifier = Modifier.size(54.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.LibraryBooks,
                         contentDescription = null,
-                        tint = EmeraldPrimary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -672,7 +670,7 @@ private fun HadithCollectionCard(
                         text = book.nameArabic,
                         style = MaterialTheme.typography.titleSmall,
                         fontFamily = FontFamily.Serif,
-                        color = GoldSecondary
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
 
@@ -784,14 +782,14 @@ private fun HadithDetailCard(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = if (gradeIsUnverified) MaterialTheme.colorScheme.errorContainer
-                            else EmeraldPrimary.copy(alpha = 0.15f)
+                            else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                     ) {
                         Text(
                             text = if (gradeIsUnverified) "Grade unverified" else hadith.grade,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (gradeIsUnverified) MaterialTheme.colorScheme.onErrorContainer
-                                else EmeraldPrimary,
+                                else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                         )
                     }
@@ -802,7 +800,7 @@ private fun HadithDetailCard(
                         Icon(
                             imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = if (isBookmarked) "Bookmarked" else "Bookmark",
-                            tint = if (isBookmarked) GoldSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (isBookmarked) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = onAddNoteClick, modifier = Modifier.size(36.dp)) {
@@ -907,7 +905,7 @@ private fun HadithDetailCard(
                             text = "Hinglish (Roman Urdu / Hindi):",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
