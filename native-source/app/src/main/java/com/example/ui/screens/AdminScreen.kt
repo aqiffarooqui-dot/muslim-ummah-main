@@ -63,6 +63,7 @@ fun AdminScreen(
     var editablePlans by remember(subscriptionPlans) { mutableStateOf(subscriptionPlans) }
     var calculatorBasePlanId by remember { mutableStateOf("plan_7_days") }
     var calculatorBasePriceInput by remember { mutableStateOf("49") }
+    var pricingValidationMessage by remember { mutableStateOf<String?>(null) }
 
     val totalUsers = allUsers.size
     val premiumUsersCount = allUsers.count { it.isPremium && (it.expiresAt == null || it.expiresAt >= System.currentTimeMillis()) }
@@ -456,8 +457,9 @@ fun AdminScreen(
                         onClick = {
                             val invalidPlan = editablePlans.firstOrNull { it.priceInr <= 0 }
                             if (invalidPlan != null) {
-                                // Invalid prices are not published.
+                                pricingValidationMessage = "Enter a price greater than ₹0 for every plan."
                             } else {
+                                pricingValidationMessage = null
                                 onPublishPricing(editablePlans)
                             }
                         },
@@ -468,6 +470,10 @@ fun AdminScreen(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Publish prices")
                     }
+                }
+
+                pricingValidationMessage?.let { message ->
+                    Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
