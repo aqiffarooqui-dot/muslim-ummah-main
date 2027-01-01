@@ -49,8 +49,8 @@ jobs:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: firebase deploy --only firestore:rules --project muslim-ummah-d970c --non-interactive --token "$FIREBASE_TOKEN"
 
-      - name: Report missing deployment credential
+      - name: Fail when Firebase deployment credential is missing
         if: steps.credentials.outputs.mode == 'missing'
         run: |
-          echo "::warning::Add FIREBASE_SERVICE_ACCOUNT or FIREBASE_TOKEN as a repository secret to deploy Firestore rules."
-          echo "The rules are committed, but Firebase production rules have not been deployed."
+          echo "::error::Firestore rules were NOT deployed. Configure FIREBASE_SERVICE_ACCOUNT or FIREBASE_TOKEN in repository Actions secrets."
+          exit 1
