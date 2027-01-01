@@ -47,7 +47,7 @@ fun AdminScreen(
     onSearchChange: (String) -> Unit,
     onFilterPlanChange: (String) -> Unit,
     subscriptionPlans: List<SubscriptionPlanConfig> = com.example.data.subscription.SubscriptionPricingManager.plansState.value,
-    onPublishPricing: (List<SubscriptionPlanConfig>) -> Unit = {},
+    onPublishPricing: (List<SubscriptionPlanConfig>) -> Unit,
     onCalculateSuggestions: (basePlanId: String, basePrice: Int) -> Map<String, Int> = { id, p -> com.example.data.subscription.SubscriptionPricingManager.calculateSuggestedPrices(id, p) },
     onManageAnnouncements: () -> Unit = {},
     onReleaseUpdate: () -> Unit = {},
@@ -397,7 +397,7 @@ fun AdminScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "These are reference values only. The actual amount charged at checkout comes from Google Play Console; changing this panel does not change Play Store pricing.",
+                            text = "These prices are shown in the app and update for users after publishing. The final amount charged at checkout is still controlled by Google Play Console and must be changed there separately.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -454,14 +454,19 @@ fun AdminScreen(
 
                     Button(
                         onClick = {
-                            onPublishPricing(editablePlans)
+                            val invalidPlan = editablePlans.firstOrNull { it.priceInr <= 0 }
+                            if (invalidPlan != null) {
+                                // Invalid prices are not published.
+                            } else {
+                                onPublishPricing(editablePlans)
+                            }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Publish reference values")
+                        Text("Publish prices")
                     }
                 }
 
@@ -506,7 +511,7 @@ fun AdminScreen(
                                 }
                             }
                             Text(
-                                text = "Duration: ${plan.durationDays} days • Reference: ${plan.formattedPrice}",
+                                text = "Duration: ${plan.durationDays} days • App display: ${plan.formattedPrice}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -523,7 +528,7 @@ fun AdminScreen(
                                         if (p.id == plan.id) p.copy(priceInr = newPrice) else p
                                     }
                                 },
-                                prefix = { Text("Ref ₹") },
+                                prefix = { Text("₹") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.width(110.dp)
