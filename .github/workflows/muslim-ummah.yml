@@ -189,9 +189,13 @@ jobs:
           tag_name: v1.0.4-beta.1
           name: Muslim Ummah v1.0.4-beta.1
           body: |
-            Muslim Ummah v1.0.4-beta.1 signed Android beta release.
-            Bundles the production app inside the APK for offline startup and local app data.
-            Includes the current integration fixes. Quran remains temporarily disabled and marked Coming Soon.
+            Muslim Ummah v1.0.4-beta.1 — Early Access beta. Bugs or incomplete behaviour may still occur.
+            - Quran is temporarily disabled and marked Coming Soon; its bundled content has been retained.
+            - Prayer-time window handling has been corrected, including Fajr ending at Sunrise.
+            - Islamic Calendar now validates responses and supports refresh/retry.
+            - Offline Hadith content is bundled for app use.
+            - Hadith last-read progress saving has been corrected.
+            - Android Google Sign-In now uses the native Credential Manager bridge.
           prerelease: true
           files: native-android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
