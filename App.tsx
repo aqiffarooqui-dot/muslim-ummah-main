@@ -1610,14 +1610,14 @@ export default function App() {
     }
 
     if (showPremium) {
-      return (
+      return renderFeatureGate('subscriptions', 'Premium Plans', closePremium) || (
         <PremiumScreen
           onBack={closePremium}
         />
       );
     }
     if (showPremiumTools) {
-      return (
+      return renderFeatureGate('subscriptions', 'Premium Tools', closePremiumTools) || (
         <PremiumToolsScreen
           onBack={closePremiumTools}
         />
@@ -1629,6 +1629,10 @@ export default function App() {
     if (showCalendar) return renderFeatureGate('calendar', 'Islamic Calendar', () => setShowCalendar(false)) || <IslamicCalendarScreen onBack={() => setShowCalendar(false)} />;
 
     if (showProfile) {
+      if (!isAdmin) {
+        const settingsGate = renderFeatureGate('settings', 'Settings & Account', closeProfile);
+        if (settingsGate) return settingsGate;
+      }
       return (
         <ProfileScreen
           onBack={closeProfile}
