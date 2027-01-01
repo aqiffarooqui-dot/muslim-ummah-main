@@ -17,31 +17,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Firebase service-account credential
+      - name: Detect Firebase deployment credential
         id: credentials
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "FIREBASE_SERVICE_ACCOUNT is not configured; no production rules were changed."
-          else
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
             printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
-            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "mode=service-account" >> "$GITHUB_OUTPUT"
+          elif [ -n "$FIREBASE_TOKEN" ]; then
+            echo "mode=token" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=missing" >> "$GITHUB_OUTPUT"
+            echo "No Firebase deployment credential is configured."
           fi
 
       - name: Install Firebase CLI
-        if: steps.credentials.outputs.available == 'true'
+        if: steps.credentials.outputs.mode != 'missing'
         run: npm install --global firebase-tools
 
-      - name: Deploy Firestore rules
-        if: steps.credentials.outputs.available == 'true'
+      - name: Deploy with service account
+        if: steps.credentials.outputs.mode == 'service-account'
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
         run: firebase deploy --only firestore:rules --project muslim-ummah-d970c --non-interactive
 
+      - name: Deploy with Firebase CI token
+        if: steps.credentials.outputs.mode == 'token'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: firebase deploy --only firestore:rules --project muslim-ummah-d970c --non-interactive --token "$FIREBASE_TOKEN"
+
       - name: Report missing deployment credential
-        if: steps.credentials.outputs.available != 'true'
+        if: steps.credentials.outputs.mode == 'missing'
         run: |
-          echo "::warning::Add the FIREBASE_SERVICE_ACCOUNT repository secret to enable automated Firestore rules deployment."
-          echo "The rules file is committed, but Firebase production rules have not been deployed."
+          echo "::warning::Add FIREBASE_SERVICE_ACCOUNT or FIREBASE_TOKEN as a repository secret to deploy Firestore rules."
+          echo "The rules are committed, but Firebase production rules have not been deployed."
