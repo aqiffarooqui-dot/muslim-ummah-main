@@ -150,6 +150,7 @@ jobs:
           import json, os
           tag = os.environ["RELEASE_TAG"]
           version = os.environ["RELEASE_VERSION"]
+          version_code = int(os.environ["RELEASE_VERSION_CODE"])
           metadata = {
               "latestVersion": version,
               "latestVersionCode": version_code,
