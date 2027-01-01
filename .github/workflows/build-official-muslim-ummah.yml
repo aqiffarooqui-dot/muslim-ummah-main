@@ -63,7 +63,7 @@ jobs:
           test -n "$STORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
-          ./gradlew clean testReleaseUnitTest assembleRelease --no-daemon --stacktrace
+          ./gradlew clean :app:testReleaseUnitTest :app:assembleRelease --no-daemon --stacktrace
 
       - name: Verify APK identity, version and signature
         working-directory: native-source
