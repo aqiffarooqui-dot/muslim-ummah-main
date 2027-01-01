@@ -1,5 +1,6 @@
 package com.example.data.feature
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +45,11 @@ object FeatureControlManager {
         if (listening) return
         listening = true
         firestore.collection("configuration").document("feature_flags").addSnapshotListener { snapshot, error ->
-            if (error != null || snapshot == null || !snapshot.exists()) return@addSnapshotListener
+            if (error != null) {
+                Log.w("FeatureControlManager", "Feature flags listener failed: " + error.message)
+                return@addSnapshotListener
+            }
+            if (snapshot == null || !snapshot.exists()) return@addSnapshotListener
             val remote = snapshot.get("statuses") as? Map<*, *> ?: return@addSnapshotListener
             _features.value = defaults.map { feature ->
                 val raw = remote[feature.id]?.toString()?.uppercase()
@@ -59,8 +64,18 @@ object FeatureControlManager {
             onResult(Result.failure(IllegalAccessException("Only the verified owner account can manage app features.")))
             return
         }
+        if (defaults.none { it.id == featureId }) {
+            onResult(Result.failure(IllegalArgumentException("Unknown feature: $featureId")))
+            return
+        }
         firestore.collection("configuration").document("feature_flags")
-            .set(mapOf("statuses" to mapOf(featureId to status.name), "updatedBy" to OWNER_EMAIL, "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()), com.google.firebase.firestore.SetOptions.merge())
+            .update(
+                mapOf(
+                    "statuses.$featureId" to status.name,
+                    "updatedBy" to OWNER_EMAIL,
+                    "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+                )
+            )
             .addOnSuccessListener {
                 _features.value = _features.value.map { if (it.id == featureId) it.copy(status = status) else it }
                 onResult(Result.success(Unit))
