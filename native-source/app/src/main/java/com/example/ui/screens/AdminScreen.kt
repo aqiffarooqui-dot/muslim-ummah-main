@@ -508,7 +508,7 @@ fun AdminScreen(
                                     ) {
                                         Text(
                                             text = plan.badge,
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                             color = GoldSecondary,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -589,7 +589,7 @@ fun AdminScreen(
                                 listOf(FeatureStatus.ENABLED, FeatureStatus.DISABLED, FeatureStatus.COMING_SOON).forEach { status ->
                                     val label = when (status) { FeatureStatus.ENABLED -> "Enable"; FeatureStatus.DISABLED -> "Disable"; FeatureStatus.COMING_SOON -> "Coming Soon" }
                                     if (feature.status == status) {
-                                        FilledTonalButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp), modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                                        FilledTonalButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp), modifier = Modifier.weight(1f)) { Text(label, fontSize = 12.sp) }
                                     } else {
                                         OutlinedButton(onClick = { onFeatureStatusChange(feature.id, status) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp), modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
                                     }
