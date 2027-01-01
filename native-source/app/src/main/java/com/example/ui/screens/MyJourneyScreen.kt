@@ -21,8 +21,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.local.Bookmark
 import com.example.data.local.KhatamProgress
 import com.example.data.local.TasbihRecord
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.viewmodel.MuslimUiState
 
 @Composable
@@ -88,7 +86,7 @@ fun MyJourneyScreen(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = EmeraldPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -143,7 +141,7 @@ fun MyJourneyScreen(
                             text = "$completedPrayersToday of 5",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -153,7 +151,7 @@ fun MyJourneyScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(CircleShape),
-                        color = EmeraldPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 }
@@ -206,7 +204,7 @@ fun MyJourneyScreen(
                     title = "Total Tasbih",
                     value = "$totalTasbihCount",
                     icon = Icons.Default.RadioButtonChecked,
-                    color = EmeraldPrimary,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
                 JourneyMetricCard(
