@@ -164,6 +164,16 @@ export default function App() {
   const [prayerError, setPrayerError] =
     useState('');
 
+  const [featureStatuses, setFeatureStatuses] = useState<Record<string, string>>({
+    quran: 'COMING_SOON',
+    ai: 'COMING_SOON',
+    ramadan: 'COMING_SOON',
+    tasbih: 'COMING_SOON',
+    names: 'COMING_SOON',
+    qada: 'COMING_SOON',
+    journey: 'COMING_SOON',
+  });
+
   useEffect(() => {
     loadQuranProgress();
     loadPrayerData();
