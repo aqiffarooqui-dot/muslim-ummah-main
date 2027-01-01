@@ -35,8 +35,6 @@ import com.example.ui.components.MushafPageView
 import com.example.ui.components.QuranAudioPlayerBar
 import com.example.ui.components.QuranReaderMode
 import com.example.ui.components.QuranReaderSettingsDialog
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.GoldSecondary
 import com.example.ui.util.AudioPlaybackState
 import com.example.ui.viewmodel.MuslimUiState
 
@@ -194,7 +192,7 @@ fun QuranScreen(
                             }
                             .testTag("quran_continue_reading_card"),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = EmeraldPrimary.copy(alpha = 0.12f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                         border = CardDefaults.outlinedCardBorder()
                     ) {
                         Row(
@@ -205,7 +203,7 @@ fun QuranScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = EmeraldPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(42.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -223,7 +221,7 @@ fun QuranScreen(
                                     text = "CONTINUE READING",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "Surah ${savedPos.surahName} • Ayah ${savedPos.ayahNumber}",
@@ -239,7 +237,7 @@ fun QuranScreen(
                             Icon(
                                 imageVector = Icons.Filled.ArrowForward,
                                 contentDescription = "Continue",
-                                tint = EmeraldPrimary
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -466,7 +464,7 @@ private fun ParaItemCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
-                    color = EmeraldPrimary
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = "${para.surahsInPara.size} Surahs",
@@ -510,7 +508,7 @@ private fun SurahItemCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isPlaying) EmeraldPrimary else MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -551,14 +549,14 @@ private fun SurahItemCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
-                    color = EmeraldPrimary
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 IconButton(onClick = onBookmarkClick, modifier = Modifier.size(34.dp)) {
                     Icon(
                         imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                         contentDescription = "Bookmark",
-                        tint = if (isBookmarked) EmeraldPrimary else MaterialTheme.colorScheme.outline,
+                        tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -635,7 +633,7 @@ private fun SurahReaderView(
                         Icon(
                             imageVector = if (readerMode == QuranReaderMode.MUSHAF_PAGE) Icons.Default.FormatListNumbered else Icons.Default.AutoStories,
                             contentDescription = "Switch Reader Mode",
-                            tint = EmeraldPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -644,7 +642,7 @@ private fun SurahReaderView(
                         Icon(
                             imageVector = Icons.Default.Tune,
                             contentDescription = "Reader Settings",
-                            tint = EmeraldPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -659,7 +657,7 @@ private fun SurahReaderView(
                         Icon(
                             imageVector = if (isPlayingThisSurah) Icons.Default.PauseCircle else Icons.Default.PlayCircle,
                             contentDescription = "Audio Recitation",
-                            tint = EmeraldPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -878,7 +876,7 @@ private fun AyahCard(
                         Icon(
                             imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = "Bookmark",
-                            tint = if (isBookmarked) EmeraldPrimary else MaterialTheme.colorScheme.outline,
+                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -956,7 +954,7 @@ private fun KhatamPlannerCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = GoldSecondary.copy(alpha = 0.2f)
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
                 ) {
                     Text(
                         text = "PRO",
@@ -984,7 +982,7 @@ private fun KhatamPlannerCard(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(CircleShape),
-                color = EmeraldPrimary,
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
@@ -1045,7 +1043,7 @@ private fun MemorizationModeCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = GoldSecondary.copy(alpha = 0.2f)
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
                 ) {
                     Text(
                         text = "PRO",
