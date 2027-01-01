@@ -10,7 +10,7 @@ on:
       source_ref:
         description: "Branch or tag from aqiffarooqui-dot/Muslim-Ummah-"
         required: true
-        default: "main"
+        default: "fix/signed-release-and-ota"
         type: string
       release_tag:
         description: "Unique release tag (example: native-v1.0.1-beta.1)"
@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aqiffarooqui-dot/Muslim-Ummah-
-          ref: ${{ inputs.source_ref || 'main' }}
+          ref: ${{ inputs.source_ref || 'fix/signed-release-and-ota' }}
           path: source
 
       - name: Set up JDK 17
