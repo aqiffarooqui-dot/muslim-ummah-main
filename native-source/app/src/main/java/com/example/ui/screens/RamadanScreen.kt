@@ -14,8 +14,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import com.example.data.model.PrayerCalculator
 import com.example.ui.viewmodel.MuslimUiState
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -28,7 +30,9 @@ private data class RamadanDay(
     val dayNumber: Int,
     val date: LocalDate,
     val sehriEnds: String,
-    val iftar: String
+    val iftar: String,
+    val fajrMillis: Long,
+    val maghribMillis: Long
 )
 
 private val RAMADAN_2027_START = LocalDate.of(2027, 2, 9)
@@ -70,6 +74,37 @@ fun RamadanScreen(
     val zakatDue = nisab > 0.0 && netWealth >= nisab
     val zakatAmount = if (zakatDue) netWealth * 0.025 else 0.0
     val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, dd MMM", Locale.ENGLISH) }
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            nowMillis = System.currentTimeMillis()
+            delay(1_000L)
+        }
+    }
+    val selectedZone = remember(uiState.selectedCity) {
+        runCatching {
+            uiState.selectedCity.timezoneId?.takeIf { it.isNotBlank() }?.let { ZoneId.of(it) }
+                ?: ZoneOffset.ofTotalSeconds((uiState.selectedCity.timezoneOffsetHours * 3600.0).toInt())
+        }.getOrDefault(ZoneOffset.ofHoursMinutes(5, 30))
+    }
+    val todayInSelectedCity = remember(nowMillis, selectedZone) {
+        Instant.ofEpochMilli(nowMillis).atZone(selectedZone).toLocalDate()
+    }
+    val countdownTarget = remember(nowMillis, todayInSelectedCity, schedule) {
+        val today = schedule.firstOrNull { it.date == todayInSelectedCity }
+        when {
+            today != null && nowMillis < today.fajrMillis -> "Sehri ends" to today.fajrMillis
+            today != null && nowMillis < today.maghribMillis -> "Iftar" to today.maghribMillis
+            today != null -> schedule.firstOrNull { it.date == todayInSelectedCity.plusDays(1) }
+                ?.let { "Next sehri ends" to it.fajrMillis }
+            todayInSelectedCity.isBefore(RAMADAN_2027_START) -> "First sehri ends (estimated)" to (schedule.firstOrNull()?.fajrMillis ?: 0L)
+            else -> null
+        }
+    }
+    val countdownText = countdownTarget?.let { (_, target) ->
+        val seconds = ((target - nowMillis).coerceAtLeast(0L) / 1000L)
+        String.format(Locale.US, "%02d:%02d:%02d", seconds / 3600L, (seconds % 3600L) / 60L, seconds % 60L)
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("ramadan_screen"),
@@ -114,6 +149,20 @@ fun RamadanScreen(
             }
         }
 
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(countdownTarget?.first ?: "Ramadan 2027 schedule", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(countdownText ?: "Calendar available", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        if (todayInSelectedCity.isBefore(RAMADAN_2027_START)) "Countdown is to the first estimated fasting-day Fajr in the planning calendar."
+                        else "Countdown uses the selected city's calculated Fajr and Maghrib times.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
         item {
             SectionHeading("Suhoor & Iftar timetable", "Daily Fajr and Maghrib estimates for the selected location.")
         }
@@ -323,7 +372,7 @@ private fun buildRamadan2027Schedule(uiState: MuslimUiState): List<RamadanDay> {
             nowMillis = localNoon.toInstant().toEpochMilli(),
             timezoneId = zone.id
         )
-        RamadanDay(index + 1, date, times.fajr.timeString, times.maghrib.timeString)
+        RamadanDay(index + 1, date, times.fajr.timeString, times.maghrib.timeString, times.fajr.timeMillis, times.maghrib.timeMillis)
     }
 }
 
