@@ -8,8 +8,7 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return signedIn()
-        && request.auth.uid == userId;
+      return signedIn() && request.auth.uid == userId;
     }
 
     function isAdmin() {
@@ -18,15 +17,14 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-
-    // Feature availability is public app configuration, so signed-out clients
-    // must be able to read it and respect owner-controlled feature switches.
+    // Public feature configuration: readable by all app users, writable only by owner.
     match /configuration/feature_flags {
       allow read: if true;
       allow create, update: if isAdmin();
       allow delete: if false;
     }
 
+    // Other app configuration (including staged OTA release metadata).
     match /configuration/{configId} {
       allow read: if signedIn();
       allow create, update: if isAdmin();
@@ -36,39 +34,58 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
 
-      allow create: if isOwner(userId) && (request.resource.data.role == 'user' || isAdmin());
+      // App creates standard USER profiles; the verified owner is allowed by isAdmin().
+      allow create: if isAdmin()
+        || (isOwner(userId)
+          && request.resource.data.role == 'USER'
+          && request.resource.data.isPremium == false);
 
-      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
+      // A user may update profile-only fields, never role or subscription entitlements.
+      allow update: if isAdmin()
+        || (isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'photoUrl', 'lastLoginAt']));
 
-      allow delete: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+
+      // Personal cloud data used by Quran/Hadith positions, bookmarks and study notes.
+      match /{subcollection}/{docId=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
     }
 
     match /userPrivateData/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
+    // Admin-managed subscription records and entitlements.
     match /premiumSubscriptions/{userId} {
       allow read: if isOwner(userId) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
 
+    match /entitlements/{entitlementId} {
+      allow read: if isAdmin() || isOwner(entitlementId);
       allow create, update, delete: if isAdmin();
     }
 
     match /announcements/{announcementId} {
       allow read: if signedIn();
-
       allow create, update, delete: if isAdmin();
     }
 
     match /analytics/{documentId} {
       allow read: if isAdmin();
-
       allow write: if signedIn();
     }
 
     match /payments/{paymentId} {
-      allow read: if isAdmin();
+      allow read, write: if isAdmin();
+    }
 
-      allow write: if isAdmin();
+    // Deny all paths not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
