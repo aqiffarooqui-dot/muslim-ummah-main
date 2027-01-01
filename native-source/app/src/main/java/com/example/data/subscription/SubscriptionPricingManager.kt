@@ -79,7 +79,7 @@ object SubscriptionPricingManager {
                     }
                     if (snapshot != null && snapshot.exists()) {
                         val plansList = DEFAULT_CONFIGS.map { defaultPlan ->
-                            val priceFromCloud = snapshot.getLong("${defaultPlan.id}_price")?.toInt()
+                            val priceFromCloud = (snapshot.get("${defaultPlan.id}_price") as? Number)?.toInt()
                             val enabledFromCloud = snapshot.getBoolean("${defaultPlan.id}_enabled") ?: defaultPlan.isEnabled
                             val badgeFromCloud = snapshot.getString("${defaultPlan.id}_badge") ?: defaultPlan.badge
                             defaultPlan.copy(
