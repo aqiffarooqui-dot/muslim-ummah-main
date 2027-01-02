@@ -27,6 +27,9 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import android.icu.util.IslamicCalendar
+import android.icu.util.Calendar as IcuCalendar
+import java.text.SimpleDateFormat
+import java.util.Date
 
 private data class RamadanDay(
     val dayNumber: Int,
@@ -154,7 +157,10 @@ fun RamadanScreen(
         item {
             val hijri = uiState.currentHijriDate
             val todayGregorian = LocalDate.now(selectedZone)
-            val monthDays = 30
+            val hijriMonthCalendar = remember(hijri.year, hijri.monthNumber, selectedZone) {
+                IslamicCalendar(TimeZone.getTimeZone(selectedZone), Locale.getDefault()).apply { clear(); set(hijri.year, hijri.monthNumber - 1, 1) }
+            }
+            val monthDays = hijriMonthCalendar.getActualMaximum(IcuCalendar.DAY_OF_MONTH).coerceIn(29, 30)
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("ramadan_hijri_calendar"),
                 shape = RoundedCornerShape(24.dp),
@@ -180,19 +186,26 @@ fun RamadanScreen(
                             Text(it, modifier = Modifier.weight(1f), color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Bold)
                         }
                     }
-                    val firstWeekdayOffset = ((todayGregorian.dayOfWeek.value - hijri.day) % 7 + 7) % 7
+                    val firstWeekdayOffset = (hijriMonthCalendar.get(IcuCalendar.DAY_OF_WEEK) - IcuCalendar.MONDAY + 7) % 7
                     (0 until 6).forEach { week ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             (0..6).forEach { weekday ->
                                 val day = week * 7 + weekday - firstWeekdayOffset + 1
                                 val isToday = day == hijri.day
-                                Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                                val gregorianDay = if (day in 1..monthDays) {
+                                    hijriMonthCalendar.set(hijri.year, hijri.monthNumber - 1, day)
+                                    SimpleDateFormat("d", Locale.ENGLISH).format(Date(hijriMonthCalendar.timeInMillis))
+                                } else ""
+                                Box(Modifier.weight(1f).height(42.dp), contentAlignment = Alignment.Center) {
                                     if (day in 1..monthDays) Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = if (isToday) Color(0xFFFFD27D) else Color(0xFF1B4146)
                                     ) {
                                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            Text("$day", color = if (isToday) Color(0xFF17352F) else Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Medium)
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Text("$day", color = if (isToday) Color(0xFF17352F) else Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Medium)
+                                                Text(gregorianDay, color = if (isToday) Color(0xFF17352F) else Color(0xFFB7CBC7), style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
                                     }
                                 }
