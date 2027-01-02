@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.AuthDialog
 import com.example.ui.components.PaywallModal
@@ -51,6 +52,9 @@ sealed class Screen(val route: String, val label: String, val selectedIcon: Imag
     object Admin : Screen("admin", "Admin", Icons.Filled.AdminPanelSettings, Icons.Outlined.AdminPanelSettings)
     object AdminAnnouncements : Screen("admin_announcements", "Announcements", Icons.Filled.Campaign, Icons.Filled.Campaign)
     object FastingQada : Screen("fasting_qada", "Qada Tracker", Icons.Filled.Restaurant, Icons.Outlined.Restaurant)
+    object Support : Screen("support", "Feedback & Support", Icons.Filled.SupportAgent, Icons.Outlined.SupportAgent)
+    object Notifications : Screen("notifications", "Notifications", Icons.Filled.Notifications, Icons.Outlined.Notifications)
+    object AdminSeasonal : Screen("admin_seasonal", "Seasonal Settings", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth)
 }
 
 @Composable
@@ -68,8 +72,11 @@ fun MainAppScreen(
     val subscriptionPlans by SubscriptionPricingManager.plansState.collectAsStateWithLifecycle()
     val pricingScope = rememberCoroutineScope()
     val activeAnnouncement by com.example.data.announcement.AnnouncementManager.activeAnnouncement.collectAsStateWithLifecycle()
+    val userFeedback by com.example.data.support.FeedbackManager.userFeedback.collectAsStateWithLifecycle()
+    val adminFeedback by com.example.data.support.FeedbackManager.adminFeedback.collectAsStateWithLifecycle()
 
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var quranHadithTab by remember { mutableStateOf("quran") }
     var showAuthDialog by remember { mutableStateOf(false) }
     var showStartupAnnouncement by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -143,9 +150,11 @@ fun MainAppScreen(
         return
     }
 
-    LaunchedEffect(uiState.currentUser?.uid) {
+    LaunchedEffect(uiState.currentUser?.uid, uiState.isAdmin) {
         // Firestore pricing reads require authentication; bind the live listener after sign-in.
         SubscriptionPricingManager.startListening()
+        com.example.data.support.FeedbackManager.startListening(uiState.currentUser?.uid.orEmpty(), uiState.isAdmin)
+        com.example.data.support.SeasonalCalendarManager.startListening()
         // Resolve the correct public or owner-preview OTA channel after auth state is ready.
         AppUpdateManager.checkForUpdates()
         if (!uiState.currentUser?.uid.isNullOrBlank()) {
@@ -167,7 +176,9 @@ fun MainAppScreen(
     BackHandler(enabled = currentScreen != Screen.Home) {
         currentScreen = when (currentScreen) {
             Screen.AdminAnnouncements -> Screen.Admin
-            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Settings, Screen.Admin, Screen.FastingQada -> Screen.More
+            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Admin, Screen.FastingQada, Screen.Support, Screen.Notifications -> Screen.More
+            Screen.AdminSeasonal -> Screen.Admin
+            Screen.Settings -> Screen.Home
             Screen.Qibla -> Screen.Prayer
             else -> Screen.Home
         }
@@ -177,7 +188,7 @@ fun MainAppScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Hadith, Screen.Prayer, Screen.More)
+            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Prayer, Screen.More, Screen.Settings)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -205,26 +216,30 @@ fun MainAppScreen(
                             Screen.Duas,
                             Screen.NamesOfAllah,
                             Screen.Calendar,
-                            Screen.Settings,
                             Screen.Admin,
                             Screen.AdminAnnouncements,
-                            Screen.FastingQada
+                            Screen.FastingQada,
+                            Screen.Support,
+                            Screen.Notifications,
+                            Screen.AdminSeasonal
                         )
                         Screen.Ramadan -> currentScreen == Screen.Ramadan
+                        Screen.Quran -> currentScreen == Screen.Quran || currentScreen == Screen.Hadith
+                        Screen.Settings -> currentScreen == Screen.Settings
                         Screen.Prayer -> currentScreen in listOf(Screen.Prayer, Screen.Qibla)
                         else -> currentScreen == screen
                     }
 
                     NavigationBarItem(
                         selected = isSelected,
-                        onClick = { currentScreen = screen },
+                        onClick = { if (screen == Screen.Quran) { quranHadithTab = "quran"; currentScreen = Screen.Quran } else currentScreen = screen },
                         icon = {
                             Icon(
                                 imageVector = if (isSelected) screen.selectedIcon else screen.unselectedIcon,
                                 contentDescription = screen.label
                             )
                         },
-                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) }) else null,
+                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }) else null,
                         alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = MaterialTheme.colorScheme.secondaryContainer
@@ -244,7 +259,7 @@ fun MainAppScreen(
             val controlledId = when (screen) {
                 Screen.Home -> "home"
                 Screen.Settings -> "settings"
-                Screen.Quran -> "quran"
+                Screen.Quran -> null
                 Screen.Hadith -> "hadith"
                 Screen.Prayer -> "prayer_times"
                 Screen.Qibla -> "qibla"
@@ -256,6 +271,9 @@ fun MainAppScreen(
                 Screen.NamesOfAllah -> "names"
                 Screen.Calendar -> "calendar"
                 Screen.FastingQada -> "qada"
+                Screen.Support -> null
+                Screen.Notifications -> null
+                Screen.AdminSeasonal -> null
                 Screen.AdminAnnouncements -> "announcements"
                 else -> null
             }
@@ -269,16 +287,19 @@ fun MainAppScreen(
                     onNavigate = { route ->
                         currentScreen = when (route) {
                             "qibla" -> Screen.Qibla
-                            "quran" -> Screen.Quran
+                            "quran" -> { quranHadithTab = "quran"; Screen.Quran }
                             "tasbih" -> Screen.Tasbih
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             "duas" -> Screen.Duas
                             "names" -> Screen.NamesOfAllah
                             "calendar" -> Screen.Calendar
                             "settings" -> Screen.Settings
                             "admin" -> Screen.Admin
                             "fasting_qada" -> Screen.FastingQada
+                            "support" -> Screen.Support
+                            "notifications" -> Screen.Notifications
                             "prayer" -> Screen.Prayer
+                            "ramadan" -> Screen.Ramadan
                             "ai_assistant" -> Screen.AiAssistant
                             "my_journey" -> Screen.MyJourney
                             else -> Screen.Home
@@ -288,9 +309,36 @@ fun MainAppScreen(
                     onSelectCity = { viewModel.setCity(it) },
                     onRequestLocation = requestLocationAction,
                     onOpenPaywall = { viewModel.showPaywall("Muslim Ummah Premium") },
-                    onOpenAuth = { showAuthDialog = true }
+                    onOpenAuth = { showAuthDialog = true },
+                    onOpenNotifications = { currentScreen = Screen.Notifications },
+                    notificationCount = if (uiState.isAdmin) adminFeedback.count { it.status == "NEW" } else userFeedback.count { it.status != "NEW" } + if (activeAnnouncement?.isActive == true) 1 else 0
                 )
-                Screen.Quran -> QuranComingSoonScreen()
+                Screen.Quran -> Column(Modifier.fillMaxSize()) {
+                    TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
+                        Tab(selected = quranHadithTab == "quran", onClick = { quranHadithTab = "quran" }, text = { Text("Quran") }, icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) })
+                        Tab(selected = quranHadithTab == "hadith", onClick = { quranHadithTab = "hadith" }, text = { Text("Hadith") }, icon = { Icon(Icons.Outlined.LibraryBooks, contentDescription = null) })
+                    }
+                    when (quranHadithTab) {
+                        "quran" -> {
+                            val feature = appFeatures.firstOrNull { it.id == "quran" }
+                            if (feature != null && feature.status != FeatureStatus.ENABLED) FeatureUnavailableScreen(feature.title, feature.status)
+                            else QuranComingSoonScreen()
+                        }
+                        else -> {
+                            val feature = appFeatures.firstOrNull { it.id == "hadith" }
+                            if (feature != null && feature.status != FeatureStatus.ENABLED) FeatureUnavailableScreen(feature.title, feature.status)
+                            else HadithScreen(
+                                uiState = uiState,
+                                onToggleBookmark = { type, ref, sec, title, sub -> viewModel.toggleBookmark(type, ref, sec, title, sub) },
+                                isBookmarked = { type, ref, sec -> viewModel.isItemBookmarked(type, ref, sec) },
+                                onSaveReadingPosition = { bookId, chapterName, hadithId, hadithNumber -> viewModel.saveHadithReadingPosition(bookId, chapterName, hadithId, hadithNumber) },
+                                onAddNote = { bookId, hadithId, note -> viewModel.addHadithNote(bookId, hadithId, note) },
+                                onShowPaywall = { viewModel.showPaywall(it) },
+                                onShowStatus = { viewModel.showStatus(it) }
+                            )
+                        }
+                    }
+                }
                 Screen.Hadith -> HadithScreen(
                     uiState = uiState,
                     onToggleBookmark = { type, ref, sec, title, sub ->
@@ -333,8 +381,9 @@ fun MainAppScreen(
                             "settings" -> Screen.Settings
                             "admin" -> Screen.Admin
                             "fasting_qada" -> Screen.FastingQada
+                            "support" -> Screen.Support
                             "qibla" -> Screen.Qibla
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             else -> Screen.Home
                         }
                     },
@@ -348,9 +397,9 @@ fun MainAppScreen(
                     khatamProgress = uiState.khatamProgress,
                     onNavigate = { route ->
                         currentScreen = when (route) {
-                            "quran" -> Screen.Quran
+                            "quran" -> { quranHadithTab = "quran"; Screen.Quran }
                             "tasbih" -> Screen.Tasbih
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             else -> Screen.Home
                         }
                     }
@@ -377,6 +426,9 @@ fun MainAppScreen(
                 )
                 Screen.NamesOfAllah -> NamesOfAllahScreen(uiState = uiState)
                 Screen.Calendar -> CalendarScreen(uiState = uiState)
+                Screen.Support -> SupportFeedbackScreen(uiState = uiState)
+                Screen.Notifications -> NotificationsScreen(uiState = uiState)
+                Screen.AdminSeasonal -> AdminSeasonalSettingsScreen(uiState = uiState)
                 Screen.FastingQada -> FastingQadaScreen(
                     uiState = uiState,
                     onIncrementQada = { viewModel.incrementQada(it) },
@@ -407,6 +459,7 @@ fun MainAppScreen(
                         }
                     },
                     onManageAnnouncements = { currentScreen = Screen.AdminAnnouncements },
+                    onManageSeasonalSettings = { currentScreen = Screen.AdminSeasonal },
                     onReleaseUpdate = {
                         AppUpdateManager.releasePreviewForEveryone { result ->
                             result.onSuccess { viewModel.showStatus("Tested preview released to all users.") }

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.ui.viewmodel.MuslimUiState
 
 @Composable
@@ -133,6 +134,19 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        // Feedback and support is available to every signed-in user.
+        item {
+            MoreNavigationCard(
+                title = if (uiState.isAdmin) "Feedback & Support Inbox" else "Feedback & Support",
+                subtitle = if (uiState.isAdmin) "Review reports, acknowledge and reply to users" else "Report a bug, share an idea or contact support",
+                icon = Icons.Default.SupportAgent,
+                accentColor = Color(0xFF00897B),
+                isHighlight = true,
+                onClick = { onNavigate("support") }
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         // 8. Super Admin Console (if Admin)
         if (uiState.isAdmin) {
             item {
@@ -148,16 +162,7 @@ fun MoreHubScreen(
             }
         }
 
-        // 9. Settings & Themes
-        item {
-            MoreNavigationCard(
-                title = "Settings & Appearance",
-                subtitle = "Themes, calculation methods, notifications, and account sync",
-                icon = Icons.Default.Settings,
-                accentColor = Color(0xFF455A64),
-                onClick = { onNavigate("settings") }
-            )
-        }
+
     }
 }
 
@@ -176,9 +181,9 @@ private fun MoreNavigationCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isHighlight) accentColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface
+            containerColor = accentColor.copy(alpha = if (isHighlight) 0.12f else 0.065f)
         ),
-        border = CardDefaults.outlinedCardBorder()
+        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.22f))
     ) {
         Row(
             modifier = Modifier
@@ -203,18 +208,22 @@ private fun MoreNavigationCard(
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

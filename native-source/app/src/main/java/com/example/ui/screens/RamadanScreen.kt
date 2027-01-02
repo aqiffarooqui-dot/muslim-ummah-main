@@ -26,6 +26,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import android.icu.util.IslamicCalendar
+import android.icu.util.Calendar as IcuCalendar
+import java.text.SimpleDateFormat
+import java.util.Date
 
 private data class RamadanDay(
     val dayNumber: Int,
@@ -36,9 +40,6 @@ private data class RamadanDay(
     val maghribMillis: Long
 )
 
-private val RAMADAN_2027_START = LocalDate.of(2027, 2, 9)
-private val RAMADAN_2027_DAYS = 30
-
 @Composable
 fun RamadanScreen(
     uiState: MuslimUiState,
@@ -48,8 +49,15 @@ fun RamadanScreen(
     val prefs = remember(context) {
         context.getSharedPreferences("muslim_ummah_ramadan", android.content.Context.MODE_PRIVATE)
     }
-    val schedule = remember(uiState.selectedCity, uiState.calculationMethod, uiState.juristicMethod) {
-        buildRamadan2027Schedule(uiState)
+    val seasonalConfig by com.example.data.support.SeasonalCalendarManager.config.collectAsState()
+    val calculatedStart = remember(uiState.currentHijriDate.year, uiState.currentHijriDate.monthNumber, uiState.selectedCity) {
+        nextRamadanStartDate(uiState)
+    }
+    val ramadanStart = remember(seasonalConfig.ramadanStartDate, calculatedStart) {
+        runCatching { if (seasonalConfig.ramadanStartDate.isBlank()) calculatedStart else LocalDate.parse(seasonalConfig.ramadanStartDate) }.getOrDefault(calculatedStart)
+    }
+    val schedule = remember(uiState.selectedCity, uiState.calculationMethod, uiState.juristicMethod, ramadanStart, seasonalConfig.ramadanDayCount, seasonalConfig.timetableOverrides) {
+        buildRamadanSchedule(uiState, ramadanStart, seasonalConfig.ramadanDayCount, seasonalConfig.timetableOverrides)
     }
     val completedFasts = remember(prefs) {
         mutableStateListOf<String>().apply {
@@ -106,7 +114,7 @@ fun RamadanScreen(
             today != null && nowMillis < today.maghribMillis -> "Iftar" to today.maghribMillis
             today != null -> schedule.firstOrNull { it.date == todayInSelectedCity.plusDays(1) }
                 ?.let { "Next sehri ends" to it.fajrMillis }
-            todayInSelectedCity.isBefore(RAMADAN_2027_START) -> "First sehri ends (estimated)" to (schedule.firstOrNull()?.fajrMillis ?: 0L)
+            todayInSelectedCity.isBefore(schedule.first().date) -> "First sehri ends (estimated)" to (schedule.firstOrNull()?.fajrMillis ?: 0L)
             else -> null
         }
     }
@@ -147,52 +155,12 @@ fun RamadanScreen(
 
         if (selectedSection == 0) {
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.NightsStay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text("RAMADAN 2027 • INDIA ESTIMATE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
-                    Text("9 February – 10 March 2027", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Tentative 30-day planning range. The first fast may begin a day earlier or later depending on the local crescent sighting. Update your dates according to your local Ruet-e-Hilal committee or mosque announcement.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f))
-                    Text("Timings calculated for ${uiState.selectedCity.name}", fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Method: ${uiState.calculationMethod.title} • Asr: ${uiState.juristicMethod.title}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
-
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(countdownTarget?.first ?: "Ramadan 2027 schedule", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(countdownText ?: "Calendar available", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        if (todayInSelectedCity.isBefore(RAMADAN_2027_START)) "Countdown is to the first estimated fasting-day Fajr in the planning calendar."
-                        else "Countdown uses the selected city's calculated Fajr and Maghrib times.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-        }
-        item {
             val hijri = uiState.currentHijriDate
             val todayGregorian = LocalDate.now(selectedZone)
-            val monthDays = 30
+            val hijriMonthCalendar = remember(hijri.year, hijri.monthNumber, selectedZone) {
+                IslamicCalendar(TimeZone.getTimeZone(selectedZone), Locale.getDefault()).apply { clear(); set(hijri.year, hijri.monthNumber - 1, 1) }
+            }
+            val monthDays = hijriMonthCalendar.getActualMaximum(IcuCalendar.DAY_OF_MONTH).coerceIn(29, 30)
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("ramadan_hijri_calendar"),
                 shape = RoundedCornerShape(24.dp),
@@ -218,19 +186,26 @@ fun RamadanScreen(
                             Text(it, modifier = Modifier.weight(1f), color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Bold)
                         }
                     }
-                    val firstWeekdayOffset = ((todayGregorian.dayOfWeek.value - hijri.day) % 7 + 7) % 7
+                    val firstWeekdayOffset = (hijriMonthCalendar.get(IcuCalendar.DAY_OF_WEEK) - IcuCalendar.MONDAY + 7) % 7
                     (0 until 6).forEach { week ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             (0..6).forEach { weekday ->
                                 val day = week * 7 + weekday - firstWeekdayOffset + 1
                                 val isToday = day == hijri.day
-                                Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                                val gregorianDay = if (day in 1..monthDays) {
+                                    hijriMonthCalendar.set(hijri.year, hijri.monthNumber - 1, day)
+                                    SimpleDateFormat("d", Locale.ENGLISH).format(Date(hijriMonthCalendar.timeInMillis))
+                                } else ""
+                                Box(Modifier.weight(1f).height(42.dp), contentAlignment = Alignment.Center) {
                                     if (day in 1..monthDays) Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = if (isToday) Color(0xFFFFD27D) else Color(0xFF1B4146)
                                     ) {
                                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            Text("$day", color = if (isToday) Color(0xFF17352F) else Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Medium)
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Text("$day", color = if (isToday) Color(0xFF17352F) else Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Medium)
+                                                Text(gregorianDay, color = if (isToday) Color(0xFF17352F) else Color(0xFFB7CBC7), style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
                                     }
                                 }
@@ -241,6 +216,50 @@ fun RamadanScreen(
                 }
             }
         }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.NightsStay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("RAMADAN • ${uiState.currentHijriDate.year} AH PLANNING", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text("${schedule.first().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))} – ${schedule.last().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Planning dates are calculated from the selected Hijri calendar unless an administrator publishes a verified local start date and timetable. The first fast may differ with local crescent sighting.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f))
+                    Text("Timings calculated for ${uiState.selectedCity.name}", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Method: ${uiState.calculationMethod.title} • Asr: ${uiState.juristicMethod.title}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+        }
+
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(countdownTarget?.first ?: "Ramadan schedule", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(countdownText ?: "Calendar available", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        if (todayInSelectedCity.isBefore(schedule.first().date)) "Countdown is to the first planned fasting-day Fajr."
+                        else "Countdown uses the selected city's calculated Fajr and Maghrib times.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
+
         }
 
         if (selectedSection == 1) {
@@ -513,13 +532,18 @@ private fun SectionHeading(title: String, subtitle: String) {
     }
 }
 
-private fun buildRamadan2027Schedule(uiState: MuslimUiState): List<RamadanDay> {
+private fun buildRamadanSchedule(
+    uiState: MuslimUiState,
+    startDate: LocalDate,
+    dayCount: Int,
+    overrides: Map<String, Map<String, String>>
+): List<RamadanDay> {
     val zone = runCatching {
         uiState.selectedCity.timezoneId?.takeIf { it.isNotBlank() }?.let { ZoneId.of(it) }
             ?: ZoneOffset.ofTotalSeconds((uiState.selectedCity.timezoneOffsetHours * 3600.0).toInt())
     }.getOrDefault(ZoneOffset.ofHoursMinutes(5, 30))
-    return (0 until RAMADAN_2027_DAYS).map { index ->
-        val date = RAMADAN_2027_START.plusDays(index.toLong())
+    return (0 until dayCount.coerceIn(29, 30)).map { index ->
+        val date = startDate.plusDays(index.toLong())
         val localNoon = date.atTime(12, 0).atZone(zone)
         val calendar = Calendar.getInstance(TimeZone.getTimeZone(zone)).apply {
             clear()
@@ -536,9 +560,41 @@ private fun buildRamadan2027Schedule(uiState: MuslimUiState): List<RamadanDay> {
             nowMillis = localNoon.toInstant().toEpochMilli(),
             timezoneId = zone.id
         )
-        RamadanDay(index + 1, date, times.fajr.timeString, times.maghrib.timeString, times.fajr.timeMillis, times.maghrib.timeMillis)
+        val override = overrides[date.toString()]
+        val sehriText = override?.get("sehri")?.ifBlank { null } ?: times.fajr.timeString
+        val iftarText = override?.get("iftar")?.ifBlank { null } ?: times.maghrib.timeString
+        val sehriMillis = parseRamadanOverrideMillis(date, sehriText, zone) ?: times.fajr.timeMillis
+        val iftarMillis = parseRamadanOverrideMillis(date, iftarText, zone) ?: times.maghrib.timeMillis
+        RamadanDay(index + 1, date, sehriText, iftarText, sehriMillis, iftarMillis)
     }
 }
 
 private fun String.toAmount(): Double = toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
 private fun Double.formatIndian(): String = String.format(Locale("en", "IN"), "%,.2f", this)
+
+
+private fun nextRamadanStartDate(uiState: MuslimUiState): LocalDate {
+    val zone = runCatching {
+        uiState.selectedCity.timezoneId?.takeIf { it.isNotBlank() }?.let { ZoneId.of(it) }
+            ?: ZoneOffset.ofTotalSeconds((uiState.selectedCity.timezoneOffsetHours * 3600.0).toInt())
+    }.getOrDefault(ZoneOffset.ofHoursMinutes(5, 30))
+    val current = uiState.currentHijriDate
+    val year = if (current.monthNumber >= 9) current.year + 1 else current.year
+    val calendar = IslamicCalendar(TimeZone.getTimeZone(zone), Locale.getDefault())
+    calendar.clear()
+    calendar.set(year, 8, 1)
+    return Instant.ofEpochMilli(calendar.timeInMillis).atZone(zone).toLocalDate()
+}
+
+
+private fun parseRamadanOverrideMillis(date: LocalDate, value: String, zone: ZoneId): Long? {
+    val formats = listOf(
+        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH),
+        DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH),
+        DateTimeFormatter.ofPattern("H:mm", Locale.ENGLISH)
+    )
+    val time = formats.firstNotNullOfOrNull { formatter ->
+        runCatching { java.time.LocalTime.parse(value.trim().uppercase(Locale.ENGLISH), formatter) }.getOrNull()
+    } ?: return null
+    return date.atTime(time).atZone(zone).toInstant().toEpochMilli()
+}

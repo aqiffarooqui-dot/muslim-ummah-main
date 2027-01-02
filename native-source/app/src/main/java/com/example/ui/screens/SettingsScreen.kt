@@ -64,6 +64,7 @@ fun SettingsScreen(
     var showAdhanDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showReleaseNotesDialog by remember { mutableStateOf(false) }
 
     // Notification preferences persist across screen recreation and device restarts.
     val context = LocalContext.current
@@ -501,6 +502,13 @@ fun SettingsScreen(
                     )
                     Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsRowItem(
+                        title = "What's New",
+                        subtitle = "Latest release notes and feature changes",
+                        icon = Icons.Default.NewReleases,
+                        onClick = { showReleaseNotesDialog = true }
+                    )
+                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    SettingsRowItem(
                         title = "App Version",
                         subtitle = "Muslim Ummah v${BuildConfig.VERSION_NAME} (Beta / Early Access)",
                         icon = Icons.Default.Smartphone,
@@ -765,17 +773,40 @@ fun SettingsScreen(
             text = {
                 Column {
                     Text(
-                        text = "Muslim Ummah is built with deep reverence for user privacy:\n\n" +
-                                "• Offline-First: Prayer times, selected Hadith and Dua content, and Tasbih counters work without internet access.\n" +
-                                "• Zero Unnecessary Data: Location coordinates are processed locally on-device via Android GPS services for astronomical prayer and Qibla calculation.\n" +
-                                "• Authenticity: Quran remains Coming Soon while its full text and translations undergo verification; references are shown only when checked.\n" +
-                                "• Cloud Sync: Secure cloud synchronization for bookmarks and reading positions is encrypted.",
+                        text = "Muslim Ummah uses the following data to provide its features:\\n\\n" +
+                                "• Account: Firebase Authentication handles sign-in. Your account email and basic profile details identify your account.\\n" +
+                                "• Location: Your selected city or device location is used for prayer times and Qibla. Coordinates may be sent to Open-Meteo for local weather.\\n" +
+                                "• Cloud data: Bookmarks, reading positions, feedback and support replies may be stored in Firebase Cloud Firestore under account/admin access rules.\\n" +
+                                "• Notifications: Firebase Cloud Messaging may process a device token to deliver app announcements and supported alerts.\\n" +
+                                "• External data: Weather and the latest available Earth imagery are retrieved from Open-Meteo and NASA EPIC; those services have their own privacy terms.\\n" +
+                                "• No advertising SDK is used in the current build. Data is not end-to-end encrypted; Firebase provides transport and at-rest protections.",
                         style = MaterialTheme.typography.bodySmall,
                         lineHeight = 20.sp
                     )
                 }
             },
             confirmButton = { TextButton(onClick = { showPrivacyDialog = false }) { Text("Understood") } }
+        )
+    }
+
+    if (showReleaseNotesDialog) {
+        AlertDialog(
+            onDismissRequest = { showReleaseNotesDialog = false },
+            title = { Text("What's New in Muslim Ummah") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Premium Home and Islamic Essentials", fontWeight = FontWeight.Bold)
+                    Text("All Islamic Essentials stay visible with their live availability status. Quran and Hadith share one navigation destination, and Settings has its own tab.")
+                    Text("Earth & Sky", fontWeight = FontWeight.Bold)
+                    Text("Latest available NASA EPIC Earth imagery, local weather and sunrise/sunset. Moon phase is marked as an estimate; this is not a live satellite video.")
+                    Text("Ramadan & Hijri Calendar", fontWeight = FontWeight.Bold)
+                    Text("Ramadan dates and timetable overrides can be managed by the admin. The Hijri calendar supports a 70-year forward range with Gregorian dates.")
+                    Text("Feedback & Support", fontWeight = FontWeight.Bold)
+                    Text("Send feedback, report issues, and receive acknowledgement or replies in the in-app notification centre.")
+                    Text("Beta / Early Access: report any incorrect dates or timings to the admin before relying on them for religious observances.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showReleaseNotesDialog = false }) { Text("Close") } }
         )
     }
 
@@ -848,15 +879,15 @@ fun SettingsScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "• Quran: Coming Soon — full Uthmani text, translations, Mushaf page view, and audio are being verified before release.\n" +
-                                   "• Canonical Hadith Library: Complete Kutub al-Sittah collections (Sahih al-Bukhari, Sahih Muslim, Sunan an-Nasa'i, Sunan Abi Dawud, Jami` at-Tirmidhi, Sunan Ibn Majah) with chapter navigation, multilingual translations, and full-text search.\n" +
-                                   "• Astronomical Prayer Times: High-precision astronomical calculations with location-aware countdowns, next prayer tracking, and adhan reminders.\n" +
-                                   "• Precision Qibla Compass: Device sensor magnetics and accelerometer calibrated to the Holy Kaaba in Makkah.\n" +
-                                   "• Authentic Daily Duas & Ruqyah: Hisn al-Muslim supplications with Arabic, transliterations, translations, and category search.\n" +
-                                   "• 99 Names of Allah (Asma-ul-Husna): Arabic text, meanings, and spiritual benefits.\n" +
-                                   "• Digital Tasbih: Tactile haptic-enabled counter with target intervals and local persistence.\n" +
-                                   "• Worship & Progress Tracking (My Journey): Daily Salah tracker, Fasting/Sawm log, Ramadan tracker, and Qada calculator.\n" +
-                                   "• Source-Aware Islamic AI: limited guidance; references are shown only when verified.",
+                            text = "• Quran: Coming Soon while the complete text and translations undergo verification.\\n" +
+                                   "• Hadith Library: Searchable canonical collections with chapters, translations, bookmarks and notes.\\n" +
+                                   "• Prayer & Qibla: Location-aware prayer calculations, countdowns, reminders and compass direction.\\n" +
+                                   "• Ramadan: Calculated upcoming dates, Suhoor/Iftar timetable, fasting and worship trackers, duas and Zakat planner. Admin-published dates and timetable overrides sync to users.\\n" +
+                                   "• Hijri Calendar: Multi-year Hijri calendar explorer with Gregorian date pairing; calculated dates may differ from local moon sighting.\\n" +
+                                   "• Earth & Sky: Latest available NASA EPIC Earth image, Open-Meteo local weather, sunrise/sunset and estimated lunar phase.\\n" +
+                                   "• Duas, Azkar, 99 Names of Allah and Digital Tasbih.\\n" +
+                                   "• Feedback & Support: Users can submit feedback and track admin acknowledgement or replies.\\n" +
+                                   "• Notifications: In-app support updates and administrator announcements.",
                             style = MaterialTheme.typography.bodySmall,
                             lineHeight = 20.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
