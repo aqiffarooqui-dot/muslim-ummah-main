@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -224,7 +225,7 @@ fun RamadanScreen(
                                 val day = week * 7 + weekday - firstWeekdayOffset + 1
                                 val isToday = day == hijri.day
                                 Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
-                                    if (day <= monthDays) Surface(
+                                    if (day in 1..monthDays) Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = if (isToday) Color(0xFFFFD27D) else Color(0xFF1B4146)
                                     ) {
