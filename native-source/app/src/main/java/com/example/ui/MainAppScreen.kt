@@ -299,6 +299,7 @@ fun MainAppScreen(
                             "support" -> Screen.Support
                             "notifications" -> Screen.Notifications
                             "prayer" -> Screen.Prayer
+                            "ramadan" -> Screen.Ramadan
                             "ai_assistant" -> Screen.AiAssistant
                             "my_journey" -> Screen.MyJourney
                             else -> Screen.Home
