@@ -129,7 +129,7 @@ fun SkyGlobeCard(
             }
 
             Canvas(
-                modifier = Modifier.fillMaxWidth().height(128.dp)
+                modifier = Modifier.fillMaxWidth().height(108.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFF04111E))
             ) {
@@ -170,6 +170,13 @@ fun SkyGlobeCard(
                 drawCircle(Color(0xFFDAE4F1), 1.9f * scale, moonPoint)
             }
 
+            Text(
+                "Sun • Mercury • Venus • Earth + Moon • Mars • Jupiter • Saturn • Uranus • Neptune",
+                color = Color(0xFFB9C9D4),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
