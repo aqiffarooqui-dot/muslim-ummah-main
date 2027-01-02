@@ -344,9 +344,21 @@ fun MainAppScreen(
                     notificationCount = if (uiState.isAdmin) adminFeedback.count { it.status == "NEW" } else userFeedback.count { it.status != "NEW" } + if (activeAnnouncement?.isActive == true) 1 else 0
                 )
                 Screen.Quran -> Column(Modifier.fillMaxSize()) {
-                    TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
-                        Tab(selected = quranHadithTab == "quran", onClick = { quranHadithTab = "quran" }, text = { Text("Quran") }, icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) })
-                        Tab(selected = quranHadithTab == "hadith", onClick = { quranHadithTab = "hadith" }, text = { Text("Hadith") }, icon = { Icon(Icons.Outlined.LibraryBooks, contentDescription = null) })
+                    val quranHidden = appFeatures.any { it.id == "quran" && it.status == FeatureStatus.HIDDEN }
+                    val hadithHidden = appFeatures.any { it.id == "hadith" && it.status == FeatureStatus.HIDDEN }
+                    LaunchedEffect(quranHidden, hadithHidden) {
+                        if (quranHidden && !hadithHidden) quranHadithTab = "hadith"
+                        if (hadithHidden && !quranHidden) quranHadithTab = "quran"
+                    }
+                    if (!quranHidden && !hadithHidden) {
+                        TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
+                            Tab(selected = quranHadithTab == "quran", onClick = { quranHadithTab = "quran" }, text = { Text("Quran") }, icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) })
+                            Tab(selected = quranHadithTab == "hadith", onClick = { quranHadithTab = "hadith" }, text = { Text("Hadith") }, icon = { Icon(Icons.Outlined.LibraryBooks, contentDescription = null) })
+                        }
+                    } else if (!quranHidden) {
+                        TabRow(selectedTabIndex = 0) { Tab(selected = true, onClick = { quranHadithTab = "quran" }, text = { Text("Quran") }, icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) }) }
+                    } else if (!hadithHidden) {
+                        TabRow(selectedTabIndex = 0) { Tab(selected = true, onClick = { quranHadithTab = "hadith" }, text = { Text("Hadith") }, icon = { Icon(Icons.Outlined.LibraryBooks, contentDescription = null) }) }
                     }
                     when (quranHadithTab) {
                         "quran" -> {
