@@ -437,10 +437,14 @@ fun HomeScreen(
                 Triple("tasbih", "Digital Tasbih", "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr") to Icons.Default.RadioButtonChecked,
                 Triple("duas", "Duas & Azkar", "Hisn al-Muslim") to Icons.Default.VolunteerActivism,
                 Triple("names", "99 Names", "Asma’ul Husna") to Icons.Default.Star,
-                Triple("hadith", "Quran & Hadith", "Quran reading and Hadith library") to Icons.Default.MenuBook,
-                Triple("qada", "Ramadan & Qada", "Suhoor, Iftar, Missed Salah") to Icons.Default.Restaurant,
+                Triple("quran", "Quran", "Reading and recitation") to Icons.Default.MenuBook,
+                Triple("hadith", "Hadith Library", "Bukhari, Muslim & Sunan") to Icons.Default.LibraryBooks,
+                Triple("qada", "Qada Tracker", "Missed Salah and fasting") to Icons.Default.Restaurant,
+                Triple("ramadan", "Ramadan", "Calendar, timetable and tracker") to Icons.Default.NightsStay,
+                Triple("prayer", "Prayer Times", "Daily Salah schedule") to Icons.Default.AccessTime,
                 Triple("ai", "Muslim Ummah AI", "Islamic learning companion") to Icons.Default.AutoAwesome,
-                Triple("journey", "My Journey", "Your worship milestones") to Icons.Default.Timeline
+                Triple("journey", "My Journey", "Your worship milestones") to Icons.Default.Timeline,
+                Triple("settings", "Settings", "App preferences and account") to Icons.Default.Settings
             )
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text("Islamic Essentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -449,7 +453,7 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         pair.forEach { (details, icon) ->
                             val (route, title, subtitle) = details
-                            val featureId = when (route) { "qada" -> "qada"; "journey" -> "journey"; else -> route }
+                            val featureId = when (route) { "qada" -> "qada"; "journey" -> "journey"; "prayer" -> "prayer_times"; else -> route }
                             val featureStatus = uiState.appFeatures.firstOrNull { it.id == featureId }?.status
                             val statusLabel = when (featureStatus) {
                                 com.example.data.feature.FeatureStatus.COMING_SOON -> " • COMING SOON"
@@ -731,14 +735,15 @@ private fun QuickActionCard(
             .minimumInteractiveComponentSize(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = accentColor.copy(alpha = 0.075f)
         ),
-        border = CardDefaults.outlinedCardBorder()
+        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .heightIn(min = 82.dp)
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -763,13 +768,15 @@ private fun QuickActionCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
