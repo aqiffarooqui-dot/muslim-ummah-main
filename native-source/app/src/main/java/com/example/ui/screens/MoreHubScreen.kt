@@ -50,6 +50,7 @@ fun MoreHubScreen(
         }
 
         // 1. Muslim Ummah AI
+        if (uiState.appFeatures.firstOrNull { it.id == "ai" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "✨ Muslim Ummah AI",
@@ -62,7 +63,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 2. My Journey (Personal Dashboard)
+        if (uiState.appFeatures.firstOrNull { it.id == "journey" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "🌿 My Journey",
@@ -74,7 +78,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 3. Digital Tasbih
+        if (uiState.appFeatures.firstOrNull { it.id == "tasbih" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "Digital Tasbih Counter",
@@ -86,7 +93,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 4. Duas & Azkar (Hisn al-Muslim)
+        if (uiState.appFeatures.firstOrNull { it.id == "duas" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "Duas & Supplications",
@@ -98,7 +108,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 5. 99 Names of Allah
+        if (uiState.appFeatures.firstOrNull { it.id == "names" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "99 Names of Allah",
@@ -110,7 +123,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 6. Hijri Calendar & Fasting
+        if (uiState.appFeatures.firstOrNull { it.id == "calendar" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "Islamic Hijri Calendar",
@@ -122,7 +138,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // 7. Ramadan & Qada Tracker
+        if (uiState.appFeatures.firstOrNull { it.id == "ramadan" }?.status != com.example.data.feature.FeatureStatus.HIDDEN || uiState.appFeatures.firstOrNull { it.id == "qada" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "Ramadan & Qada Tracker",
@@ -134,7 +153,10 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+                }
+
         // Feedback and support is available to every signed-in user.
+        if (uiState.appFeatures.firstOrNull { it.id == "feedback" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = if (uiState.isAdmin) "Feedback & Support Inbox" else "Feedback & Support",
@@ -146,6 +168,8 @@ fun MoreHubScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
         }
+
+                }
 
         // 8. Super Admin Console (if Admin)
         if (uiState.isAdmin) {
