@@ -417,6 +417,10 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                if (uiState.appFeatures.firstOrNull { it.id == "hadith" }?.status == com.example.data.feature.FeatureStatus.ENABLED &&
+                    uiState.appFeatures.firstOrNull { it.id == "hadith_continue" }?.status != com.example.data.feature.FeatureStatus.HIDDEN &&
+                    uiState.appFeatures.firstOrNull { it.id == "hadith_continue" }?.status != com.example.data.feature.FeatureStatus.DISABLED &&
+                    uiState.appFeatures.firstOrNull { it.id == "hadith_continue" }?.status != com.example.data.feature.FeatureStatus.COMING_SOON) {
                 // Continue Hadith
                 Card(
                     modifier = Modifier
@@ -447,6 +451,8 @@ fun HomeScreen(
                         )
                     }
                 }
+                }
+
             }
         }
 
@@ -470,7 +476,7 @@ fun HomeScreen(
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text("Islamic Essentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
-                actions.chunked(2).forEach { pair ->
+                actions.filter { (details, _) ->\n                    val id = when (details.first) { "qada" -> "qada"; "journey" -> "journey"; "prayer" -> "prayer_times"; else -> details.first }\n                    uiState.appFeatures.firstOrNull { it.id == id }?.status != com.example.data.feature.FeatureStatus.HIDDEN\n                }.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         pair.forEach { (details, icon) ->
                             val (route, title, subtitle) = details
