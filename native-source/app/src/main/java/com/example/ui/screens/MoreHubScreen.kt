@@ -133,6 +133,19 @@ fun MoreHubScreen(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        // Feedback and support is available to every signed-in user.
+        item {
+            MoreNavigationCard(
+                title = if (uiState.isAdmin) "Feedback & Support Inbox" else "Feedback & Support",
+                subtitle = if (uiState.isAdmin) "Review reports, acknowledge and reply to users" else "Report a bug, share an idea or contact support",
+                icon = Icons.Default.SupportAgent,
+                accentColor = Color(0xFF00897B),
+                isHighlight = true,
+                onClick = { onNavigate("support") }
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         // 8. Super Admin Console (if Admin)
         if (uiState.isAdmin) {
             item {
