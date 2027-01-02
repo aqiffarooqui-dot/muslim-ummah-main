@@ -90,7 +90,9 @@ private fun FeedbackCard(item: SupportFeedback, isAdmin: Boolean) {
                     Text(item.subject, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("${item.category} · ${item.userName.ifBlank { item.userEmail }}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                AssistChip(onClick = {}, label = { Text(item.status.replace('_', ' ')) })
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text(item.status.replace('_', ' '), modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
             }
             Text(item.message, style = MaterialTheme.typography.bodyMedium)
             Text(SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(item.createdAtMillis)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -116,7 +118,7 @@ private fun FeedbackCard(item: SupportFeedback, isAdmin: Boolean) {
                     }, enabled = !busy, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.MarkEmailRead, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Acknowledge")
+                        Text("Acknowledge", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
                     }
                     Button(onClick = {
                         if (busy || reply.isBlank()) return@Button
@@ -129,7 +131,7 @@ private fun FeedbackCard(item: SupportFeedback, isAdmin: Boolean) {
                     }, enabled = !busy && reply.isNotBlank(), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.Send, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Reply")
+                        Text("Reply", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 resultText?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
