@@ -301,8 +301,8 @@ fun MainAppScreen(
                 Screen.NamesOfAllah -> "names"
                 Screen.Calendar -> "calendar"
                 Screen.FastingQada -> "qada"
-                Screen.Support -> null
-                Screen.Notifications -> null
+                Screen.Support -> "feedback"
+                Screen.Notifications -> "notifications"
                 Screen.AdminSeasonal -> null
                 Screen.AdminAnnouncements -> "announcements"
                 else -> null
