@@ -214,7 +214,7 @@ fun MainAppScreen(
             NavigationBar(
                 modifier = Modifier
                     .testTag("bottom_nav_bar")
-                    .height(68.dp),
+                    .height(76.dp),
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets(0, 0, 0, 0)
@@ -262,12 +262,12 @@ fun MainAppScreen(
                             Text(
                                 text = navLabel,
                                 modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 13.sp),
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 maxLines = 1,
                                 softWrap = false,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Clip
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }) else null,
                         alwaysShowLabel = false,
