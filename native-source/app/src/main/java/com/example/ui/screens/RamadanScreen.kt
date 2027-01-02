@@ -158,7 +158,7 @@ fun RamadanScreen(
             val hijri = uiState.currentHijriDate
             val todayGregorian = LocalDate.now(selectedZone)
             val hijriMonthCalendar = remember(hijri.year, hijri.monthNumber, selectedZone) {
-                IslamicCalendar(TimeZone.getTimeZone(selectedZone), Locale.getDefault()).apply { clear(); set(hijri.year, hijri.monthNumber - 1, 1) }
+                IslamicCalendar(android.icu.util.TimeZone.getTimeZone(selectedZone.id), Locale.getDefault()).apply { clear(); set(hijri.year, hijri.monthNumber - 1, 1) }
             }
             val monthDays = hijriMonthCalendar.getActualMaximum(IcuCalendar.DAY_OF_MONTH).coerceIn(29, 30)
             Card(
@@ -561,8 +561,8 @@ private fun buildRamadanSchedule(
             timezoneId = zone.id
         )
         val override = overrides[date.toString()]
-        val sehriText = override?.get("sehri")?.ifBlank { null } ?: times.fajr.timeString
-        val iftarText = override?.get("iftar")?.ifBlank { null } ?: times.maghrib.timeString
+        val sehriText = override?.get("sehri")?.takeIf { it.isNotBlank() } ?: times.fajr.timeString
+        val iftarText = override?.get("iftar")?.takeIf { it.isNotBlank() } ?: times.maghrib.timeString
         val sehriMillis = parseRamadanOverrideMillis(date, sehriText, zone) ?: times.fajr.timeMillis
         val iftarMillis = parseRamadanOverrideMillis(date, iftarText, zone) ?: times.maghrib.timeMillis
         RamadanDay(index + 1, date, sehriText, iftarText, sehriMillis, iftarMillis)
@@ -580,7 +580,7 @@ private fun nextRamadanStartDate(uiState: MuslimUiState): LocalDate {
     }.getOrDefault(ZoneOffset.ofHoursMinutes(5, 30))
     val current = uiState.currentHijriDate
     val year = if (current.monthNumber >= 9) current.year + 1 else current.year
-    val calendar = IslamicCalendar(TimeZone.getTimeZone(zone), Locale.getDefault())
+    val calendar = IslamicCalendar(android.icu.util.TimeZone.getTimeZone(zone.id), Locale.getDefault())
     calendar.clear()
     calendar.set(year, 8, 1)
     return Instant.ofEpochMilli(calendar.timeInMillis).atZone(zone).toLocalDate()
