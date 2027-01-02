@@ -53,7 +53,6 @@ fun HomeScreen(
     var showCityDialog by remember { mutableStateOf(false) }
 
     val prayersList = uiState.prayerTimes?.allList ?: emptyList()
-    val featureEnabled: (String) -> Boolean = { id -> uiState.appFeatures.firstOrNull { it.id == id }?.status == com.example.data.feature.FeatureStatus.ENABLED }
     var trackerNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { trackerNow = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000L) } }
     val todayFormatted = remember {
