@@ -188,7 +188,20 @@ fun MainAppScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Prayer, Screen.More, Screen.Settings)
+            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Prayer, Screen.More, Screen.Settings).filter { screen ->
+                val featureId = when (screen) {
+                    Screen.Ramadan -> "ramadan"
+                    Screen.Prayer -> "prayer_times"
+                    Screen.Settings -> "settings"
+                    Screen.Quran -> null // Quran and Hadith share a destination; hide only when both are removed.
+                    else -> null
+                }
+                when (screen) {
+                    Screen.Quran -> appFeatures.none { it.id == "quran" && it.status == FeatureStatus.HIDDEN } ||
+                        appFeatures.none { it.id == "hadith" && it.status == FeatureStatus.HIDDEN }
+                    else -> featureId == null || appFeatures.firstOrNull { it.id == featureId }?.status != FeatureStatus.HIDDEN
+                }
+            }
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -232,14 +245,31 @@ fun MainAppScreen(
 
                     NavigationBarItem(
                         selected = isSelected,
-                        onClick = { if (screen == Screen.Quran) { quranHadithTab = "quran"; currentScreen = Screen.Quran } else currentScreen = screen },
+                        onClick = {
+                            if (screen == Screen.Quran) {
+                                quranHadithTab = if (appFeatures.any { it.id == "quran" && it.status == FeatureStatus.HIDDEN }) "hadith" else "quran"
+                                currentScreen = Screen.Quran
+                            } else currentScreen = screen
+                        },
                         icon = {
                             Icon(
                                 imageVector = if (isSelected) screen.selectedIcon else screen.unselectedIcon,
                                 contentDescription = screen.label
                             )
                         },
-                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }) else null,
+                        label = if (isSelected) ({
+                            val navLabel = if (screen == Screen.Quran && appFeatures.any { it.id == "quran" && it.status == FeatureStatus.HIDDEN }) "Hadith" else screen.label
+                            Text(
+                                text = navLabel,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Clip
+                            )
+                        }) else null,
                         alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = MaterialTheme.colorScheme.secondaryContainer
