@@ -514,12 +514,14 @@ fun SettingsScreen(
                         )
                         Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     }
-                    SettingsRowItem(
-                        title = "App Version",
-                        subtitle = "Muslim Ummah v${BuildConfig.VERSION_NAME} (Beta / Early Access)",
-                        icon = Icons.Default.Smartphone,
-                        onClick = { showAboutDialog = true }
-                    )
+                    if (uiState.appFeatures.firstOrNull { it.id == "about" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
+                        SettingsRowItem(
+                            title = "App Version",
+                            subtitle = "Muslim Ummah v${BuildConfig.VERSION_NAME} (Beta / Early Access)",
+                            icon = Icons.Default.Smartphone,
+                            onClick = { showAboutDialog = true }
+                        )
+                    }
                 }
             }
 
