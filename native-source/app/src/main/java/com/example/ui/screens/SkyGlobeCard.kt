@@ -1,35 +1,42 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 
-private data class SkyWeather(val temperature: String, val description: String, val humidity: String, val wind: String)
-private data class EarthCapture(val imageUrl: String, val capturedAt: String)
+private data class SkyWeatherMini(val temperature: String, val summary: String)
+
+private data class OrbitBody(
+    val name: String,
+    val periodDays: Double,
+    val orbitRadius: Float,
+    val bodyRadius: Float,
+    val color: Color,
+    val phaseDegrees: Double
+)
 
 @Composable
 fun SkyGlobeCard(
@@ -41,185 +48,146 @@ fun SkyGlobeCard(
     hijriDate: String,
     modifier: Modifier = Modifier
 ) {
-    var weather by remember(cityName, latitude, longitude) { mutableStateOf<SkyWeather?>(null) }
-    var weatherUnavailable by remember(cityName, latitude, longitude) { mutableStateOf(false) }
-    var earthCapture by remember { mutableStateOf<EarthCapture?>(null) }
-    var earthUnavailable by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val animationStartedAt = remember { System.currentTimeMillis() }
+    var weather by remember(cityName, latitude, longitude) { mutableStateOf<SkyWeatherMini?>(null) }
 
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
-            kotlinx.coroutines.delay(60_000L)
+            kotlinx.coroutines.delay(1_000L)
         }
-    }
-    LaunchedEffect(latitude, longitude) {
-        weather = null
-        weatherUnavailable = false
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val url = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto"
-                val current = JSONObject(URL(url).readText()).getJSONObject("current")
-                SkyWeather(
-                    "${current.optDouble("temperature_2m").toInt()}°C",
-                    weatherDescription(current.optInt("weather_code", -1)),
-                    "${current.optInt("relative_humidity_2m")}% humidity",
-                    "${current.optDouble("wind_speed_10m").toInt()} km/h wind"
-                )
-            }.getOrNull()
-        }
-        weather = result
-        weatherUnavailable = result == null
-    }
-    LaunchedEffect(Unit) {
-        val capture = withContext(Dispatchers.IO) {
-            runCatching {
-                val items = JSONArray(URL("https://epic.gsfc.nasa.gov/api/natural/latest").readText())
-                if (items.length() == 0) null else {
-                    val item = items.getJSONObject(0)
-                    val image = item.getString("image")
-                    val date = item.getString("date").substringBefore(" ")
-                    val parts = date.split("-")
-                    EarthCapture(
-                        "https://epic.gsfc.nasa.gov/archive/natural/${parts[0]}/${parts[1]}/${parts[2]}/png/$image.png",
-                        item.optString("date", "Latest available capture")
-                    )
-                }
-            }.getOrNull()
-        }
-        earthCapture = capture
-        earthUnavailable = capture == null
     }
 
-    val isDay = sunriseMillis != null && sunsetMillis != null && now in sunriseMillis..sunsetMillis
-    val moonAge = remember(now) {
-        val synodicMonth = 29.530588853
-        val knownNewMoon = 947182440000.0
-        (((now - knownNewMoon) / 86_400_000.0) % synodicMonth + synodicMonth) % synodicMonth
-    }
-    val moonPhase = when {
-        moonAge < 1.85 || moonAge > 27.68 -> "New moon"
-        moonAge < 7.38 -> "Waxing crescent"
-        moonAge < 9.22 -> "First quarter"
-        moonAge < 14.77 -> "Waxing gibbous"
-        moonAge < 16.61 -> "Full moon"
-        moonAge < 22.15 -> "Waning gibbous"
-        moonAge < 24.00 -> "Last quarter"
-        else -> "Waning crescent"
-    }
-    val moonDay = moonAge.toInt() + 1
-    val sunDirection = if (!isDay) "Below horizon" else {
-        val fraction = if (sunriseMillis != null && sunsetMillis != null && sunsetMillis > sunriseMillis) ((now - sunriseMillis).toFloat() / (sunsetMillis - sunriseMillis)).coerceIn(0f, 1f) else 0.5f
-        when {
-            fraction < 0.22f -> "East / ESE"
-            fraction < 0.42f -> "South-East"
-            fraction < 0.62f -> "South"
-            fraction < 0.82f -> "South-West"
-            else -> "West / WSW"
+    LaunchedEffect(latitude, longitude) {
+        weather = withContext(Dispatchers.IO) {
+            runCatching {
+                val url = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,weather_code&timezone=auto"
+                val current = JSONObject(URL(url).readText()).getJSONObject("current")
+                val code = current.optInt("weather_code", -1)
+                val summary = when (code) {
+                    0 -> "Clear sky"
+                    1, 2 -> "Mostly clear"
+                    3 -> "Cloudy"
+                    45, 48 -> "Fog"
+                    in 51..67 -> "Drizzle / rain"
+                    in 71..77 -> "Snow"
+                    in 80..82 -> "Rain showers"
+                    in 95..99 -> "Thunderstorm"
+                    else -> "Current weather"
+                }
+                SkyWeatherMini("${current.optDouble("temperature_2m").toInt()}°C", summary)
+            }.getOrNull()
         }
+    }
+
+    val dateLabel = remember(now) {
+        SimpleDateFormat("EEE, dd MMM yyyy  •  hh:mm:ss a", Locale.getDefault()).format(Date(now))
+    }
+    val sunrise = sunriseMillis?.let { SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(it)) } ?: "—"
+    val sunset = sunsetMillis?.let { SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(it)) } ?: "—"
+
+    // Initial positions are anchored to the real current date/time. The orbit animation
+    // advances simulated time for visibility; the displayed clock remains real local time.
+    val simulatedNow = now + ((now - animationStartedAt) * 17_280L)
+    val daysSinceJ2000 = (simulatedNow - 946_728_000_000L).toDouble() / 86_400_000.0
+    val planets = remember {
+        listOf(
+            OrbitBody("Mercury", 87.969, 13f, 2.2f, Color(0xFFB8A99A), 252.3),
+            OrbitBody("Venus", 224.701, 20f, 3.1f, Color(0xFFE6B56C), 181.9),
+            OrbitBody("Earth", 365.256, 28f, 3.8f, Color(0xFF52A8FF), 100.5),
+            OrbitBody("Mars", 686.980, 36f, 3.0f, Color(0xFFE47755), 355.4),
+            OrbitBody("Jupiter", 4332.59, 45f, 4.9f, Color(0xFFD8B58B), 34.4),
+            OrbitBody("Saturn", 10_759.2, 53f, 4.4f, Color(0xFFE8D29A), 50.1),
+            OrbitBody("Uranus", 30_688.5, 60f, 3.7f, Color(0xFF83D7D7), 314.1),
+            OrbitBody("Neptune", 60_182.0, 66f, 3.7f, Color(0xFF6689E8), 304.3)
+        )
     }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF071C2D))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("EARTH • SUN • MOON", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    Text("Sky & Earth right now", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(cityName, color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("EARTH • SUN • MOON", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("Live Solar System", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(cityName, color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Surface(color = Color(0xFF15364A), shape = CircleShape) {
-                    Text(if (isDay) "DAYLIGHT" else "NIGHT", color = Color(0xFFFFD27D), modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Surface(color = Color(0xFF15364A), shape = RoundedCornerShape(50)) {
+                    Text("LIVE", color = Color(0xFF8FE0C8), modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
             }
 
-            Box(
-                modifier = Modifier.fillMaxWidth().height(176.dp),
-                contentAlignment = Alignment.Center
+            Canvas(
+                modifier = Modifier.fillMaxWidth().height(128.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF04111E))
             ) {
-                if (earthCapture != null) {
-                    AsyncImage(
-                        model = earthCapture!!.imageUrl,
-                        contentDescription = "Latest available NASA EPIC full-disk Earth image showing the sunlit and night regions",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(168.dp).clip(CircleShape).background(Color(0xFF102D40))
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val scale = min(size.width / 190f, size.height / 145f)
+                val sunRadius = 7.2f * scale
+                planets.forEach { body ->
+                    val orbit = body.orbitRadius * scale
+                    drawCircle(Color(0xFF35516A).copy(alpha = 0.48f), orbit, center, style = Stroke(width = 0.8f))
+                }
+                drawCircle(Color(0xFFFFC65C).copy(alpha = 0.12f), sunRadius * 2.5f, center)
+                drawCircle(Color(0xFFFFC65C), sunRadius, center)
+
+                var earthPoint = center
+                planets.forEach { body ->
+                    val angle = Math.toRadians(body.phaseDegrees + (daysSinceJ2000 / body.periodDays * 360.0) % 360.0)
+                    val radius = body.orbitRadius * scale
+                    val point = Offset(
+                        center.x + cos(angle).toFloat() * radius,
+                        center.y + sin(angle).toFloat() * radius * 0.82f
                     )
-                } else {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("🌍", style = MaterialTheme.typography.displayLarge)
-                        Text(if (earthUnavailable) "Latest Earth image unavailable" else "Loading latest Earth image…", color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall)
+                    if (body.name == "Earth") earthPoint = point
+                    drawCircle(body.color, body.bodyRadius * scale, point)
+                    if (body.name == "Saturn") {
+                        drawOval(
+                            color = Color(0xFFDCC58D).copy(alpha = 0.85f),
+                            topLeft = Offset(point.x - 8f * scale, point.y - 2f * scale),
+                            size = androidx.compose.ui.geometry.Size(16f * scale, 4f * scale),
+                            style = Stroke(width = 1.4f * scale)
+                        )
                     }
                 }
-            }
-            earthCapture?.let {
-                Text("NASA EPIC capture: ${it.capturedAt} UTC · latest available image, not a live video feed", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall)
+                val moonAngle = Math.toRadians((daysSinceJ2000 / 27.321661 * 360.0) % 360.0)
+                val moonPoint = Offset(
+                    earthPoint.x + cos(moonAngle).toFloat() * 8f * scale,
+                    earthPoint.y + sin(moonAngle).toFloat() * 8f * scale
+                )
+                drawCircle(Color(0xFFDAE4F1), 1.9f * scale, moonPoint)
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkyFact(Icons.Default.WbSunny, "Sun", sunDirection, Color(0xFFFFC66D), Modifier.weight(1f))
-                SkyFact(Icons.Default.NightsStay, "Moon", "$moonPhase · Day $moonDay", Color(0xFFC9D8FF), Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(dateLabel, color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Year ${SimpleDateFormat("yyyy", Locale.getDefault()).format(Date(now))}", color = Color(0xFFFFD27D), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkyFact(Icons.Default.Cloud, "Weather", weather?.temperature ?: if (weatherUnavailable) "Unavailable" else "Loading…", Color(0xFF8BD7E8), Modifier.weight(1f))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("CONDITIONS", color = Color(0xFF9FB2C1), style = MaterialTheme.typography.labelSmall)
-                    Text(weather?.description ?: "—", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                    Text(weather?.let { "${it.humidity} · ${it.wind}" } ?: "Weather feed", color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall)
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("☀ Sunrise $sunrise  ·  Sunset $sunset", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall)
+                Text(weather?.let { "${it.temperature} · ${it.summary}" } ?: "Weather loading…", color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) {
-                    Text("SUNRISE", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall)
-                    Text(sunriseMillis?.let { SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(it)) } ?: "—", color = Color.White, fontWeight = FontWeight.SemiBold)
-                }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text("SUNSET", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall)
-                    Text(sunsetMillis?.let { SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(it)) } ?: "—", color = Color.White, fontWeight = FontWeight.SemiBold)
-                }
-            }
-            Text("Hijri date • $hijriDate", color = Color(0xFFB9C9D4), style = MaterialTheme.typography.labelSmall)
-            Text("Moon phase/day is an estimate from a lunar-cycle model. Local moon sighting can differ; exact topocentric Moon position is not claimed.", color = Color(0xFF8FA8B8), style = MaterialTheme.typography.labelSmall)
+            Text("Sun, 8 planets, Earth and Moon • orbit motion accelerated for viewing • orbital positions are an educational approximation.", color = Color(0xFF8FA8B8), style = MaterialTheme.typography.labelSmall, lineHeight = 13.sp)
+            Text("Hijri date • $hijriDate", color = Color(0xFF9FD8D0), style = MaterialTheme.typography.labelSmall)
         }
     }
-}
-
-@Composable
-private fun SkyFact(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    value: String,
-    tint: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF102D40)).padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color(0xFF9FB2C1), style = MaterialTheme.typography.labelSmall)
-            Text(value, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-private fun weatherDescription(code: Int): String = when (code) {
-    0 -> "Clear sky"
-    1, 2 -> "Mostly clear"
-    3 -> "Cloudy"
-    45, 48 -> "Fog"
-    51, 53, 55 -> "Drizzle"
-    61, 63, 65 -> "Rain"
-    71, 73, 75 -> "Snow"
-    80, 81, 82 -> "Rain showers"
-    95, 96, 99 -> "Thunderstorm"
-    else -> "Current conditions"
 }
