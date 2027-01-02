@@ -46,6 +46,8 @@ fun HomeScreen(
     onRequestLocation: () -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     onOpenAuth: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
+    notificationCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
     var showCityDialog by remember { mutableStateOf(false) }
@@ -131,8 +133,19 @@ fun HomeScreen(
                         )
                     }
 
-                    // Account & Location Row
+                    // Account, notifications and location
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            IconButton(onClick = onOpenNotifications, modifier = Modifier.size(42.dp)) {
+                                Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = MaterialTheme.colorScheme.primary)
+                            }
+                            if (notificationCount > 0) {
+                                Box(
+                                    Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp)
+                                        .size(9.dp).clip(CircleShape).background(Color(0xFFE53935))
+                                )
+                            }
+                        }
                         Surface(
                             onClick = onOpenAuth,
                             shape = CircleShape,
