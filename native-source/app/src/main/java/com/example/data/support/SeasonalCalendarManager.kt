@@ -13,7 +13,6 @@ data class SeasonalCalendarConfig(
     val ramadanStartDate: String = "",
     val ramadanDayCount: Int = 30,
     val timetableOverrides: Map<String, Map<String, String>> = emptyMap(),
-    val hijriAdjustmentDays: Int = 0,
     val updatedAtMillis: Long = 0L
 )
 
@@ -38,7 +37,6 @@ object SeasonalCalendarManager {
                     ramadanStartDate = snapshot.getString("ramadanStartDate").orEmpty(),
                     ramadanDayCount = (snapshot.getLong("ramadanDayCount") ?: 30L).toInt().coerceIn(29, 30),
                     timetableOverrides = overrides,
-                    hijriAdjustmentDays = (snapshot.getLong("hijriAdjustmentDays") ?: 0L).toInt().coerceIn(-2, 2),
                     updatedAtMillis = snapshot.getLong("updatedAtMillis") ?: 0L
                 )
             }
@@ -60,7 +58,6 @@ object SeasonalCalendarManager {
                 "ramadanStartDate" to config.ramadanStartDate,
                 "ramadanDayCount" to config.ramadanDayCount.coerceIn(29, 30),
                 "timetableOverrides" to overrides,
-                "hijriAdjustmentDays" to config.hijriAdjustmentDays.coerceIn(-2, 2),
                 "updatedAtMillis" to System.currentTimeMillis(),
                 "updatedBy" to user.email
             ),
