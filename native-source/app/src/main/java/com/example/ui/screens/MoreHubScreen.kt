@@ -181,9 +181,9 @@ private fun MoreNavigationCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isHighlight) accentColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface
+            containerColor = accentColor.copy(alpha = if (isHighlight) 0.12f else 0.065f)
         ),
-        border = CardDefaults.outlinedCardBorder()
+        border = androidx.compose.foundation.BorderStroke(1.dp, accentColor.copy(alpha = 0.22f))
     ) {
         Row(
             modifier = Modifier
