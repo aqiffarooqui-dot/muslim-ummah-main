@@ -122,7 +122,7 @@ fun RamadanScreen(
         item {
             Text("Ramadan", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text(
-                "Ramadan 1448 AH • Planning calendar for 2027",
+                "Islamic calendar • ${uiState.currentHijriDate.formatted}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -188,6 +188,57 @@ fun RamadanScreen(
                 }
             }
         }
+        item {
+            val hijri = uiState.currentHijriDate
+            val todayGregorian = LocalDate.now(selectedZone)
+            val monthDays = 30
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("ramadan_hijri_calendar"),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF102F35))
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column {
+                            Text("LUNAR CALENDAR", color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("${hijri.monthName} ${hijri.year} AH", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(hijri.arabicMonthName, color = Color(0xFFFFD27D), style = MaterialTheme.typography.titleMedium)
+                        }
+                        Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF1E4C4A)) {
+                            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("MOON DATE", color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall)
+                                Text("${hijri.day}", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
+                    Text("Gregorian: ${todayGregorian.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH))}", color = Color(0xFFC7D9D5), style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        listOf("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN").forEach {
+                            Text(it, modifier = Modifier.weight(1f), color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    (0 until 5).forEach { week ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            (1..7).forEach { weekday ->
+                                val day = week * 7 + weekday
+                                val isToday = day == hijri.day
+                                Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                                    if (day <= monthDays) Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = if (isToday) Color(0xFFFFD27D) else Color(0xFF1B4146)
+                                    ) {
+                                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            Text("$day", color = if (isToday) Color(0xFF17352F) else Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Medium)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text("Dates are calculated estimates. The official Islamic date may differ with verified local moon sighting.", color = Color(0xFFB7CBC7), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
         }
 
         if (selectedSection == 1) {
@@ -195,26 +246,34 @@ fun RamadanScreen(
             SectionHeading("Suhoor & Iftar timetable", "Daily Fajr and Maghrib estimates for the selected location.")
         }
         item {
-            Card(shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("RAMADAN DAY", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("SEHRI ENDS • IFTAR", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
-                    HorizontalDivider()
-                    schedule.forEach { day ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Day ${day.dayNumber}", fontWeight = FontWeight.Bold)
-                                Text(day.date.format(dateFormatter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                schedule.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { day ->
+                            Card(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = if (day.dayNumber % 2 == 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text("DAY ${day.dayNumber}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                        Text(day.date.format(DateTimeFormatter.ofPattern("dd MMM", Locale.ENGLISH)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Column {
+                                            Text("SEHRI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(day.sehriEnds, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("IFTAR", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(day.iftar, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                    }
+                                }
                             }
-                            Text(day.sehriEnds, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.width(18.dp))
-                            Text(day.iftar, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                         }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
