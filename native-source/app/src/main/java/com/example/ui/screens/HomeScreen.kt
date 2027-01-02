@@ -105,21 +105,6 @@ fun HomeScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            if (uiState.isAdmin) {
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = Color(0xFFFFD54F)
-                                ) {
-                                    Text(
-                                        text = "👑 ADMIN",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF19362E),
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                                    )
-                                }
-                            }
                         }
                         Text(
                             text = uiState.currentHijriDate.formatted,
@@ -136,6 +121,12 @@ fun HomeScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (uiState.isAdmin) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Surface(shape = RoundedCornerShape(7.dp), color = Color(0xFFFFD54F)) {
+                                Text("ADMIN CONSOLE", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), fontWeight = FontWeight.ExtraBold, color = Color(0xFF19362E), modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+                            }
+                        }
                     }
 
                     // Account, notifications and location
@@ -510,6 +501,8 @@ fun HomeScreen(
             }
         }
         // Daily Hadith Card (Prophetic Wisdom)
+        if (uiState.appFeatures.firstOrNull { it.id == "hadith" }?.status != com.example.data.feature.FeatureStatus.HIDDEN &&
+            uiState.appFeatures.firstOrNull { it.id == "daily_hadith" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             Card(
                 modifier = Modifier
@@ -580,6 +573,7 @@ fun HomeScreen(
             }
         }
 
+        }
         // Daily prayer tracker with elapsed unchecked prayers clearly marked as missed.
         item {
             val tracker = uiState.prayerTracker
