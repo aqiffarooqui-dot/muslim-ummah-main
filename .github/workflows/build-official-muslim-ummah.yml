@@ -156,11 +156,13 @@ jobs:
               "downloadUrl": f"https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/{tag}/app-release.apk",
               "isMandatory": False,
               "whatsNew": [
-                  "Premium animated Earth, Sun, Moon and live local weather dashboard.",
-                  "Daily prayer tracker now shows missed prayers when left unmarked after prayer time.",
-                  "Home shortcuts hide automatically when a feature is disabled or coming soon.",
-                  "Integrated Hijri lunar calendar and compact Ramadan timetable, tracker, duas and zakat UI.",
-                  "Early Access preview: please report any issues before public release."
+                "Islamic Essentials now keeps every feature visible and shows Coming Soon or disabled status when opened.",
+                "Unified Quran and Hadith under one navigation destination; Settings now has its own tab and navigation labels stay on one line.",
+                "Responsive Earth and Sky card uses the latest available NASA EPIC Earth image and Open-Meteo weather; lunar phase is clearly marked as an estimate.",
+                "Hijri calendar now explores 70 years ahead with Gregorian date pairing.",
+                "Ramadan dates and manual Suhoor/Iftar overrides can be managed in the Admin Console and sync to connected users.",
+                "Added Feedback & Support, admin acknowledgement/replies, an in-app notification centre, and updated About, Privacy and release notes.",
+                "Beta / Early Access: please report any incorrect dates, timings or app behaviour before relying on them."
               ]
           }
           with open("preview.json", "w", encoding="utf-8") as f:
