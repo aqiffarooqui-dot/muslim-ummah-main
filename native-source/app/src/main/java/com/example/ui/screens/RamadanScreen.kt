@@ -152,49 +152,6 @@ fun RamadanScreen(
 
         if (selectedSection == 0) {
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.NightsStay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text("RAMADAN • ${uiState.currentHijriDate.year} AH PLANNING", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
-                    Text("${schedule.first().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))} – ${schedule.last().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Planning dates are calculated from the selected Hijri calendar unless an administrator publishes a verified local start date and timetable. The first fast may differ with local crescent sighting.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f))
-                    Text("Timings calculated for ${uiState.selectedCity.name}", fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Method: ${uiState.calculationMethod.title} • Asr: ${uiState.juristicMethod.title}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
-
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(countdownTarget?.first ?: "Ramadan schedule", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(countdownText ?: "Calendar available", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        if (todayInSelectedCity.isBefore(schedule.first().date)) "Countdown is to the first planned fasting-day Fajr."
-                        else "Countdown uses the selected city's calculated Fajr and Maghrib times.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-        }
-        item {
             val hijri = uiState.currentHijriDate
             val todayGregorian = LocalDate.now(selectedZone)
             val monthDays = 30
@@ -246,6 +203,50 @@ fun RamadanScreen(
                 }
             }
         }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("ramadan_hero_card"),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.NightsStay, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("RAMADAN • ${uiState.currentHijriDate.year} AH PLANNING", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text("${schedule.first().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))} – ${schedule.last().date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Planning dates are calculated from the selected Hijri calendar unless an administrator publishes a verified local start date and timetable. The first fast may differ with local crescent sighting.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f))
+                    Text("Timings calculated for ${uiState.selectedCity.name}", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Method: ${uiState.calculationMethod.title} • Asr: ${uiState.juristicMethod.title}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+        }
+
+        item {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(countdownTarget?.first ?: "Ramadan schedule", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(countdownText ?: "Calendar available", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        if (todayInSelectedCity.isBefore(schedule.first().date)) "Countdown is to the first planned fasting-day Fajr."
+                        else "Countdown uses the selected city's calculated Fajr and Maghrib times.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
+
         }
 
         if (selectedSection == 1) {
