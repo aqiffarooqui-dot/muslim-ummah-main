@@ -51,6 +51,9 @@ fun HomeScreen(
     var showCityDialog by remember { mutableStateOf(false) }
 
     val prayersList = uiState.prayerTimes?.allList ?: emptyList()
+    val featureEnabled: (String) -> Boolean = { id -> uiState.appFeatures.firstOrNull { it.id == id }?.status == com.example.data.feature.FeatureStatus.ENABLED }
+    var trackerNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { trackerNow = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000L) } }
     val todayFormatted = remember {
         SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date())
     }
@@ -345,15 +348,17 @@ fun HomeScreen(
             }
         }
 
+        item { SkyGlobeCard(cityName = uiState.selectedCity.name, latitude = uiState.selectedCity.latitude, longitude = uiState.selectedCity.longitude, sunriseMillis = uiState.prayerTimes?.sunrise?.timeMillis, sunsetMillis = uiState.prayerTimes?.maghrib?.timeMillis, hijriDate = uiState.currentHijriDate.formatted) }
+
         // Continue Reading & AI Assistant Quick Card
-        item {
+        if (featureEnabled("ai") || featureEnabled("hadith")) item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 6.dp)
             ) {
                 // Muslim Ummah AI Quick Banner
-                Card(
+                if (featureEnabled("ai")) Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("ai_assistant") },
@@ -392,7 +397,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Continue Hadith
-                Card(
+                if (featureEnabled("hadith")) Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("hadith") },
@@ -424,131 +429,35 @@ fun HomeScreen(
             }
         }
 
-        // Quick Navigation Grid
+        // Quick Navigation Grid — only enabled features are displayed.
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-            ) {
-                Text(
-                    text = "Islamic Essentials",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Qibla Compass",
-                        subtitle = "${uiState.distanceToKaabaKm.toInt()} km to Kaaba",
-                        icon = Icons.Default.Explore,
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("qibla") }
-                    )
-                    QuickActionCard(
-                        title = "Hijri Calendar",
-                        subtitle = "Islamic dates & events",
-                        icon = Icons.Default.CalendarMonth,
-                        accentColor = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("calendar") }
-                    )
+            val actions = listOf(
+                Triple("qibla", "Qibla Compass", "${uiState.distanceToKaabaKm.toInt()} km to Kaaba") to Icons.Default.Explore,
+                Triple("calendar", "Hijri Calendar", "Islamic dates & events") to Icons.Default.CalendarMonth,
+                Triple("tasbih", "Digital Tasbih", "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr") to Icons.Default.RadioButtonChecked,
+                Triple("duas", "Duas & Azkar", "Hisn al-Muslim") to Icons.Default.VolunteerActivism,
+                Triple("names", "99 Names", "Asma’ul Husna") to Icons.Default.Star,
+                Triple("hadith", "Hadith Books", "Bukhari, Muslim & Sunan") to Icons.Default.MenuBook,
+                Triple("qada", "Ramadan & Qada", "Suhoor, Iftar, Missed Salah") to Icons.Default.Restaurant
+            ).filter { featureEnabled(it.first.first) }
+            if (actions.isNotEmpty() || uiState.isAdmin) Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Text("Islamic Essentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                actions.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { (details, icon) ->
+                            val (route, title, subtitle) = details
+                            QuickActionCard(title = title, subtitle = subtitle, icon = icon, accentColor = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f), onClick = { onNavigate(if (route == "qada") "fasting_qada" else route) })
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(10.dp))
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Digital Tasbih",
-                        subtitle = "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr",
-                        icon = Icons.Default.RadioButtonChecked,
-                        accentColor = Color(0xFF00897B),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("tasbih") }
-                    )
-                    QuickActionCard(
-                        title = "Duas & Azkar",
-                        subtitle = "Hisn al-Muslim",
-                        icon = Icons.Default.VolunteerActivism,
-                        accentColor = Color(0xFF5E35B1),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("duas") }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "99 Names",
-                        subtitle = "Asma'ul Husna",
-                        icon = Icons.Default.Star,
-                        accentColor = Color(0xFFE65100),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("names") }
-                    )
-                    QuickActionCard(
-                        title = "Calendar",
-                        subtitle = "Hijri & Holidays",
-                        icon = Icons.Default.CalendarMonth,
-                        accentColor = Color(0xFF0277BD),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("calendar") }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Hadith Books",
-                        subtitle = "Bukhari, Muslim & Sunan",
-                        icon = Icons.Default.MenuBook,
-                        accentColor = Color(0xFF00796B),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("hadith") }
-                    )
-                    QuickActionCard(
-                        title = "Ramadan & Qada",
-                        subtitle = "Suhoor, Iftar, Missed Salah",
-                        icon = Icons.Default.Restaurant,
-                        accentColor = Color(0xFFD84315),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("fasting_qada") }
-                    )
-                }
-
-                if (uiState.isAdmin) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    QuickActionCard(
-                        title = "👑 Super Admin Console",
-                        subtitle = "Manage Users, Subscriptions & Analytics",
-                        icon = Icons.Default.AdminPanelSettings,
-                        accentColor = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { onNavigate("admin") }
-                    )
-                }
+                if (uiState.isAdmin) QuickActionCard(title = "👑 Super Admin Console", subtitle = "Manage Users, Subscriptions & Analytics", icon = Icons.Default.AdminPanelSettings, accentColor = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(), onClick = { onNavigate("admin") })
             }
         }
-
         // Daily Hadith Card (Prophetic Wisdom)
-        item {
+        if (featureEnabled("hadith")) item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -618,82 +527,38 @@ fun HomeScreen(
             }
         }
 
-        // Today's Prayer Checklist / Tracker
+        // Daily prayer tracker with elapsed unchecked prayers clearly marked as missed.
         item {
             val tracker = uiState.prayerTracker
-            val completedCount = listOf(
-                tracker.fajrDone,
-                tracker.dhuhrDone,
-                tracker.asrDone,
-                tracker.maghribDone,
-                tracker.ishaDone
-            ).count { it }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-                    .testTag("prayer_tracker_card"),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = CardDefaults.outlinedCardBorder()
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "Daily Prayer Tracker",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "$completedCount of 5 prayers completed",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+            val entries = listOf(
+                Triple("Fajr", "الفجر", uiState.prayerTimes?.fajr?.timeMillis ?: 0L) to tracker.fajrDone,
+                Triple("Dhuhr", "الظهر", uiState.prayerTimes?.dhuhr?.timeMillis ?: 0L) to tracker.dhuhrDone,
+                Triple("Asr", "العصر", uiState.prayerTimes?.asr?.timeMillis ?: 0L) to tracker.asrDone,
+                Triple("Maghrib", "المغرب", uiState.prayerTimes?.maghrib?.timeMillis ?: 0L) to tracker.maghribDone,
+                Triple("Isha", "العشاء", uiState.prayerTimes?.isha?.timeMillis ?: 0L) to tracker.ishaDone
+            )
+            val completed = entries.count { it.second }
+            val missed = entries.count { !it.second && it.first.third > 0L && trackerNow > it.first.third }
+            val progress by androidx.compose.animation.core.animateFloatAsState(completed / 5f, animationSpec = androidx.compose.animation.core.tween(650), label = "daily_prayer_progress")
+            Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("prayer_tracker_card"), shape = RoundedCornerShape(24.dp), border = CardDefaults.outlinedCardBorder()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Daily Prayer Tracker", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("$completed of 5 completed • $missed missed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "${(completedCount * 20)}%",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(48.dp)) {
+                            Box(contentAlignment = Alignment.Center) { Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    PrayerCheckItem("Fajr", "الفجر", uiState.prayerTimes?.fajr?.timeString ?: "05:00 AM", tracker.fajrDone) {
-                        onTogglePrayer("Fajr")
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
+                    entries.forEach { (prayer, done) ->
+                        val (name, arabic, timeMillis) = prayer
+                        val missedPrayer = !done && timeMillis > 0L && trackerNow > timeMillis
+                        val time = uiState.prayerTimes?.allList?.firstOrNull { it.name.equals(name, true) }?.timeString ?: "—"
+                        PrayerCheckItem(name, arabic, time, done, if (done) "COMPLETED" else if (missedPrayer) "MISSED" else "UPCOMING") { onTogglePrayer(name) }
                     }
-                    PrayerCheckItem("Dhuhr", "الظهر", uiState.prayerTimes?.dhuhr?.timeString ?: "12:15 PM", tracker.dhuhrDone) {
-                        onTogglePrayer("Dhuhr")
-                    }
-                    PrayerCheckItem("Asr", "العصر", uiState.prayerTimes?.asr?.timeString ?: "03:45 PM", tracker.asrDone) {
-                        onTogglePrayer("Asr")
-                    }
-                    PrayerCheckItem("Maghrib", "المغرب", uiState.prayerTimes?.maghrib?.timeString ?: "06:20 PM", tracker.maghribDone) {
-                        onTogglePrayer("Maghrib")
-                    }
-                    PrayerCheckItem("Isha", "العشاء", uiState.prayerTimes?.isha?.timeString ?: "07:50 PM", tracker.ishaDone) {
-                        onTogglePrayer("Isha")
-                    }
+                    Text("Unchecked prayers automatically show as missed after their time passes. You can still update the tracker manually.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -896,6 +761,7 @@ private fun PrayerCheckItem(
     arabic: String,
     time: String,
     isDone: Boolean,
+    status: String,
     onToggle: () -> Unit
 ) {
     Row(
@@ -927,11 +793,15 @@ private fun PrayerCheckItem(
             }
         }
 
-        Text(
-            text = arabic,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
-        )
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = arabic, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Surface(
+                shape = RoundedCornerShape(7.dp),
+                color = when (status) { "COMPLETED" -> Color(0xFFDCF4E8); "MISSED" -> Color(0xFFFFE3E0); else -> MaterialTheme.colorScheme.surfaceVariant }
+            ) {
+                Text(status, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    color = when (status) { "COMPLETED" -> Color(0xFF176B45); "MISSED" -> Color(0xFFB3261E); else -> MaterialTheme.colorScheme.onSurfaceVariant })
+            }
+        }
     }
 }
