@@ -53,6 +53,7 @@ sealed class Screen(val route: String, val label: String, val selectedIcon: Imag
     object FastingQada : Screen("fasting_qada", "Qada Tracker", Icons.Filled.Restaurant, Icons.Outlined.Restaurant)
     object Support : Screen("support", "Feedback & Support", Icons.Filled.SupportAgent, Icons.Outlined.SupportAgent)
     object Notifications : Screen("notifications", "Notifications", Icons.Filled.Notifications, Icons.Outlined.Notifications)
+    object AdminSeasonal : Screen("admin_seasonal", "Seasonal Settings", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth)
 }
 
 @Composable
@@ -152,6 +153,7 @@ fun MainAppScreen(
         // Firestore pricing reads require authentication; bind the live listener after sign-in.
         SubscriptionPricingManager.startListening()
         com.example.data.support.FeedbackManager.startListening(uiState.currentUser?.uid.orEmpty(), uiState.isAdmin)
+        com.example.data.support.SeasonalCalendarManager.startListening()
         // Resolve the correct public or owner-preview OTA channel after auth state is ready.
         AppUpdateManager.checkForUpdates()
         if (!uiState.currentUser?.uid.isNullOrBlank()) {
@@ -174,6 +176,7 @@ fun MainAppScreen(
         currentScreen = when (currentScreen) {
             Screen.AdminAnnouncements -> Screen.Admin
             Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Admin, Screen.FastingQada, Screen.Support, Screen.Notifications -> Screen.More
+            Screen.AdminSeasonal -> Screen.Admin
             Screen.Settings -> Screen.Home
             Screen.Qibla -> Screen.Prayer
             else -> Screen.Home
@@ -216,7 +219,8 @@ fun MainAppScreen(
                             Screen.AdminAnnouncements,
                             Screen.FastingQada,
                             Screen.Support,
-                            Screen.Notifications
+                            Screen.Notifications,
+                            Screen.AdminSeasonal
                         )
                         Screen.Ramadan -> currentScreen == Screen.Ramadan
                         Screen.Quran -> currentScreen == Screen.Quran || currentScreen == Screen.Hadith
@@ -268,6 +272,7 @@ fun MainAppScreen(
                 Screen.FastingQada -> "qada"
                 Screen.Support -> null
                 Screen.Notifications -> null
+                Screen.AdminSeasonal -> null
                 Screen.AdminAnnouncements -> "announcements"
                 else -> null
             }
@@ -421,6 +426,7 @@ fun MainAppScreen(
                 Screen.Calendar -> CalendarScreen(uiState = uiState)
                 Screen.Support -> SupportFeedbackScreen(uiState = uiState)
                 Screen.Notifications -> NotificationsScreen(uiState = uiState)
+                Screen.AdminSeasonal -> AdminSeasonalSettingsScreen(uiState = uiState)
                 Screen.FastingQada -> FastingQadaScreen(
                     uiState = uiState,
                     onIncrementQada = { viewModel.incrementQada(it) },
@@ -451,6 +457,7 @@ fun MainAppScreen(
                         }
                     },
                     onManageAnnouncements = { currentScreen = Screen.AdminAnnouncements },
+                    onManageSeasonalSettings = { currentScreen = Screen.AdminSeasonal },
                     onReleaseUpdate = {
                         AppUpdateManager.releasePreviewForEveryone { result ->
                             result.onSuccess { viewModel.showStatus("Tested preview released to all users.") }
