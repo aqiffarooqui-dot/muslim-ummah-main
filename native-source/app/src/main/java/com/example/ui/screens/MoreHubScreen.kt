@@ -148,16 +148,7 @@ fun MoreHubScreen(
             }
         }
 
-        // 9. Settings & Themes
-        item {
-            MoreNavigationCard(
-                title = "Settings & Appearance",
-                subtitle = "Themes, calculation methods, notifications, and account sync",
-                icon = Icons.Default.Settings,
-                accentColor = Color(0xFF455A64),
-                onClick = { onNavigate("settings") }
-            )
-        }
+
     }
 }
 
