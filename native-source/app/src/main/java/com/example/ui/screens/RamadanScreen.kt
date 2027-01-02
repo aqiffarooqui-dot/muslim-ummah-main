@@ -561,7 +561,11 @@ private fun buildRamadanSchedule(
             timezoneId = zone.id
         )
         val override = overrides[date.toString()]
-        RamadanDay(index + 1, date, override?.get("sehri")?.ifBlank { null } ?: times.fajr.timeString, override?.get("iftar")?.ifBlank { null } ?: times.maghrib.timeString, times.fajr.timeMillis, times.maghrib.timeMillis)
+        val sehriText = override?.get("sehri")?.ifBlank { null } ?: times.fajr.timeString
+        val iftarText = override?.get("iftar")?.ifBlank { null } ?: times.maghrib.timeString
+        val sehriMillis = parseRamadanOverrideMillis(date, sehriText, zone) ?: times.fajr.timeMillis
+        val iftarMillis = parseRamadanOverrideMillis(date, iftarText, zone) ?: times.maghrib.timeMillis
+        RamadanDay(index + 1, date, sehriText, iftarText, sehriMillis, iftarMillis)
     }
 }
 
@@ -580,4 +584,17 @@ private fun nextRamadanStartDate(uiState: MuslimUiState): LocalDate {
     calendar.clear()
     calendar.set(year, 8, 1)
     return Instant.ofEpochMilli(calendar.timeInMillis).atZone(zone).toLocalDate()
+}
+
+
+private fun parseRamadanOverrideMillis(date: LocalDate, value: String, zone: ZoneId): Long? {
+    val formats = listOf(
+        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH),
+        DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH),
+        DateTimeFormatter.ofPattern("H:mm", Locale.ENGLISH)
+    )
+    val time = formats.firstNotNullOfOrNull { formatter ->
+        runCatching { java.time.LocalTime.parse(value.trim().uppercase(Locale.ENGLISH), formatter) }.getOrNull()
+    } ?: return null
+    return date.atTime(time).atZone(zone).toInstant().toEpochMilli()
 }
