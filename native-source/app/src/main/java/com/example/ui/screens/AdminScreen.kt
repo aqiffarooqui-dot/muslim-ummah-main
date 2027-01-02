@@ -253,21 +253,21 @@ fun AdminScreen(
                 FilterChip(
                     selected = activeTab == "Users",
                     onClick = { activeTab = "Users" },
-                    label = { Text("Users ($totalUsers)") },
+                    label = { Text("Users", maxLines = 1, softWrap = false) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = activeTab == "Pricing",
                     onClick = { activeTab = "Pricing" },
-                    label = { Text("Plans (4)") },
+                    label = { Text("Plans", maxLines = 1, softWrap = false) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1.1f)
                 )
                 FilterChip(
                     selected = activeTab == "Features",
                     onClick = { activeTab = "Features" },
-                    label = { Text("Capabilities") },
+                    label = { Text("Features", maxLines = 1, softWrap = false) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 )
@@ -288,8 +288,11 @@ fun AdminScreen(
                 ) {
                     Text(
                         text = "App Users & Subscriptions",
+                        modifier = Modifier.weight(1f).padding(end = 10.dp),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     Button(
@@ -577,9 +580,12 @@ fun AdminScreen(
         if (activeTab == "Features") {
             item {
                 Text(
-                    text = "Feature Capability Matrix & Gating",
+                    text = "Feature Capability Matrix",
+                    modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -588,11 +594,11 @@ fun AdminScreen(
                 appFeatures.forEach { feature ->
                     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = CardDefaults.outlinedCardBorder()) {
                         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                            Text(feature.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(feature.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(3.dp))
-                            Text(feature.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(feature.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(9.dp))
-                            Text("Current: ${feature.status.name.replace('_', ' ')}", style = MaterialTheme.typography.labelMedium, color = if (feature.status == FeatureStatus.ENABLED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary)
+                            Text("Current: ${feature.status.name.replace('_', ' ')}", style = MaterialTheme.typography.labelMedium, color = if (feature.status == FeatureStatus.ENABLED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(7.dp))
                             listOf(
                                 listOf(FeatureStatus.ENABLED, FeatureStatus.DISABLED),
@@ -609,7 +615,7 @@ fun AdminScreen(
                                         val selected = feature.status == status
                                         if (selected) {
                                             FilledTonalButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp), modifier = Modifier.weight(1f)) {
-                                                Text(label, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                                                Text(label, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                             }
                                         } else {
                                             OutlinedButton(onClick = { onFeatureStatusChange(feature.id, status) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp), modifier = Modifier.weight(1f)) {
