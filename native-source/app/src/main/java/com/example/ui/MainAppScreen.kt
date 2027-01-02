@@ -51,6 +51,8 @@ sealed class Screen(val route: String, val label: String, val selectedIcon: Imag
     object Admin : Screen("admin", "Admin", Icons.Filled.AdminPanelSettings, Icons.Outlined.AdminPanelSettings)
     object AdminAnnouncements : Screen("admin_announcements", "Announcements", Icons.Filled.Campaign, Icons.Filled.Campaign)
     object FastingQada : Screen("fasting_qada", "Qada Tracker", Icons.Filled.Restaurant, Icons.Outlined.Restaurant)
+    object Support : Screen("support", "Feedback & Support", Icons.Filled.SupportAgent, Icons.Outlined.SupportAgent)
+    object Notifications : Screen("notifications", "Notifications", Icons.Filled.Notifications, Icons.Outlined.Notifications)
 }
 
 @Composable
@@ -68,6 +70,8 @@ fun MainAppScreen(
     val subscriptionPlans by SubscriptionPricingManager.plansState.collectAsStateWithLifecycle()
     val pricingScope = rememberCoroutineScope()
     val activeAnnouncement by com.example.data.announcement.AnnouncementManager.activeAnnouncement.collectAsStateWithLifecycle()
+    val userFeedback by com.example.data.support.FeedbackManager.userFeedback.collectAsStateWithLifecycle()
+    val adminFeedback by com.example.data.support.FeedbackManager.adminFeedback.collectAsStateWithLifecycle()
 
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
     var quranHadithTab by remember { mutableStateOf("quran") }
@@ -147,6 +151,7 @@ fun MainAppScreen(
     LaunchedEffect(uiState.currentUser?.uid) {
         // Firestore pricing reads require authentication; bind the live listener after sign-in.
         SubscriptionPricingManager.startListening()
+        com.example.data.support.FeedbackManager.startListening(uiState.currentUser?.uid.orEmpty(), uiState.isAdmin)
         // Resolve the correct public or owner-preview OTA channel after auth state is ready.
         AppUpdateManager.checkForUpdates()
         if (!uiState.currentUser?.uid.isNullOrBlank()) {
@@ -168,7 +173,7 @@ fun MainAppScreen(
     BackHandler(enabled = currentScreen != Screen.Home) {
         currentScreen = when (currentScreen) {
             Screen.AdminAnnouncements -> Screen.Admin
-            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Admin, Screen.FastingQada -> Screen.More
+            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Admin, Screen.FastingQada, Screen.Support, Screen.Notifications -> Screen.More
             Screen.Settings -> Screen.Home
             Screen.Qibla -> Screen.Prayer
             else -> Screen.Home
@@ -209,7 +214,9 @@ fun MainAppScreen(
                             Screen.Calendar,
                             Screen.Admin,
                             Screen.AdminAnnouncements,
-                            Screen.FastingQada
+                            Screen.FastingQada,
+                            Screen.Support,
+                            Screen.Notifications
                         )
                         Screen.Ramadan -> currentScreen == Screen.Ramadan
                         Screen.Quran -> currentScreen == Screen.Quran || currentScreen == Screen.Hadith
@@ -259,6 +266,8 @@ fun MainAppScreen(
                 Screen.NamesOfAllah -> "names"
                 Screen.Calendar -> "calendar"
                 Screen.FastingQada -> "qada"
+                Screen.Support -> null
+                Screen.Notifications -> null
                 Screen.AdminAnnouncements -> "announcements"
                 else -> null
             }
@@ -281,6 +290,8 @@ fun MainAppScreen(
                             "settings" -> Screen.Settings
                             "admin" -> Screen.Admin
                             "fasting_qada" -> Screen.FastingQada
+                            "support" -> Screen.Support
+                            "notifications" -> Screen.Notifications
                             "prayer" -> Screen.Prayer
                             "ai_assistant" -> Screen.AiAssistant
                             "my_journey" -> Screen.MyJourney
@@ -291,7 +302,9 @@ fun MainAppScreen(
                     onSelectCity = { viewModel.setCity(it) },
                     onRequestLocation = requestLocationAction,
                     onOpenPaywall = { viewModel.showPaywall("Muslim Ummah Premium") },
-                    onOpenAuth = { showAuthDialog = true }
+                    onOpenAuth = { showAuthDialog = true },
+                    onOpenNotifications = { currentScreen = Screen.Notifications },
+                    notificationCount = if (uiState.isAdmin) adminFeedback.count { it.status == "NEW" } else userFeedback.count { it.status != "NEW" }
                 )
                 Screen.Quran -> Column(Modifier.fillMaxSize()) {
                     TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
@@ -361,6 +374,7 @@ fun MainAppScreen(
                             "settings" -> Screen.Settings
                             "admin" -> Screen.Admin
                             "fasting_qada" -> Screen.FastingQada
+                            "support" -> Screen.Support
                             "qibla" -> Screen.Qibla
                             "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             else -> Screen.Home
@@ -405,6 +419,8 @@ fun MainAppScreen(
                 )
                 Screen.NamesOfAllah -> NamesOfAllahScreen(uiState = uiState)
                 Screen.Calendar -> CalendarScreen(uiState = uiState)
+                Screen.Support -> SupportFeedbackScreen(uiState = uiState)
+                Screen.Notifications -> NotificationsScreen(uiState = uiState)
                 Screen.FastingQada -> FastingQadaScreen(
                     uiState = uiState,
                     onIncrementQada = { viewModel.incrementQada(it) },
