@@ -148,13 +148,28 @@ private fun FeedbackCard(item: SupportFeedback, isAdmin: Boolean) {
 fun NotificationsScreen(uiState: MuslimUiState, modifier: Modifier = Modifier) {
     val userItems by FeedbackManager.userFeedback.collectAsState()
     val adminItems by FeedbackManager.adminFeedback.collectAsState()
+    val announcements by com.example.data.announcement.AnnouncementManager.allAnnouncements.collectAsState()
+    val activeAnnouncements = announcements.filter { it.isActive }
     val items = if (uiState.isAdmin) adminItems.filter { it.status == "NEW" } else userItems.filter { it.status != "NEW" }
     LazyColumn(modifier = modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp), contentPadding = PaddingValues(bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text("Notifications", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Feedback acknowledgements, replies and new support requests.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (items.isEmpty()) item {
+        if (activeAnnouncements.isNotEmpty()) {
+            item { Text("App announcements", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            items(activeAnnouncements.take(12), key = { "announcement_${it.id}" }) { announcement ->
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(announcement.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(announcement.message, style = MaterialTheme.typography.bodySmall)
+                        Text("Published by Muslim Ummah", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+            }
+        }
+        if (items.isNotEmpty()) item { Text(if (uiState.isAdmin) "New support requests" else "Support updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        if (items.isEmpty() && activeAnnouncements.isEmpty()) item {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Text("You're all caught up.", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
