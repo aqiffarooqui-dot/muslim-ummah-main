@@ -308,7 +308,9 @@ fun MainAppScreen(
                 else -> null
             }
             val controlledFeature = appFeatures.firstOrNull { it.id == controlledId }
-            if (controlledFeature != null && controlledFeature.status != FeatureStatus.ENABLED) {
+            if (controlledFeature?.status == FeatureStatus.HIDDEN) {
+                Box(Modifier.fillMaxSize())
+            } else if (controlledFeature != null && controlledFeature.status != FeatureStatus.ENABLED) {
                 FeatureUnavailableScreen(featureName = controlledFeature.title, status = controlledFeature.status)
             } else {
             when (screen) {
