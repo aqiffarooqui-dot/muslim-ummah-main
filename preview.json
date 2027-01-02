@@ -2,7 +2,7 @@
   "channel": "preview",
   "latestVersion": "1.2.1",
   "latestVersionCode": 13,
-  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.2.1-beta.117/app-release.apk",
+  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.2.1-beta.127/app-release.apk",
   "isMandatory": false,
   "whatsNew": [
     "Hadith resume card is shown only while Hadith is enabled; Hadith remains in Islamic Essentials unless explicitly hidden by the admin.",
