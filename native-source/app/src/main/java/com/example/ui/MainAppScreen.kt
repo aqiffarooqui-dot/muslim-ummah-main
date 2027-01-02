@@ -168,7 +168,8 @@ fun MainAppScreen(
     BackHandler(enabled = currentScreen != Screen.Home) {
         currentScreen = when (currentScreen) {
             Screen.AdminAnnouncements -> Screen.Admin
-            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Settings, Screen.Admin, Screen.FastingQada -> Screen.More
+            Screen.AiAssistant, Screen.MyJourney, Screen.Tasbih, Screen.Duas, Screen.NamesOfAllah, Screen.Calendar, Screen.Admin, Screen.FastingQada -> Screen.More
+            Screen.Settings -> Screen.Home
             Screen.Qibla -> Screen.Prayer
             else -> Screen.Home
         }
@@ -206,7 +207,6 @@ fun MainAppScreen(
                             Screen.Duas,
                             Screen.NamesOfAllah,
                             Screen.Calendar,
-                            Screen.Settings,
                             Screen.Admin,
                             Screen.AdminAnnouncements,
                             Screen.FastingQada
@@ -247,7 +247,7 @@ fun MainAppScreen(
             val controlledId = when (screen) {
                 Screen.Home -> "home"
                 Screen.Settings -> "settings"
-                Screen.Quran -> if (quranHadithTab == "quran") "quran" else "hadith"
+                Screen.Quran -> null
                 Screen.Hadith -> "hadith"
                 Screen.Prayer -> "prayer_times"
                 Screen.Qibla -> "qibla"
@@ -293,7 +293,32 @@ fun MainAppScreen(
                     onOpenPaywall = { viewModel.showPaywall("Muslim Ummah Premium") },
                     onOpenAuth = { showAuthDialog = true }
                 )
-                Screen.Quran -> QuranComingSoonScreen()
+                Screen.Quran -> Column(Modifier.fillMaxSize()) {
+                    TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
+                        Tab(selected = quranHadithTab == "quran", onClick = { quranHadithTab = "quran" }, text = { Text("Quran") }, icon = { Icon(Icons.Outlined.MenuBook, contentDescription = null) })
+                        Tab(selected = quranHadithTab == "hadith", onClick = { quranHadithTab = "hadith" }, text = { Text("Hadith") }, icon = { Icon(Icons.Outlined.LibraryBooks, contentDescription = null) })
+                    }
+                    when (quranHadithTab) {
+                        "quran" -> {
+                            val feature = appFeatures.firstOrNull { it.id == "quran" }
+                            if (feature != null && feature.status != FeatureStatus.ENABLED) FeatureUnavailableScreen(feature.title, feature.status)
+                            else QuranComingSoonScreen()
+                        }
+                        else -> {
+                            val feature = appFeatures.firstOrNull { it.id == "hadith" }
+                            if (feature != null && feature.status != FeatureStatus.ENABLED) FeatureUnavailableScreen(feature.title, feature.status)
+                            else HadithScreen(
+                                uiState = uiState,
+                                onToggleBookmark = { type, ref, sec, title, sub -> viewModel.toggleBookmark(type, ref, sec, title, sub) },
+                                isBookmarked = { type, ref, sec -> viewModel.isItemBookmarked(type, ref, sec) },
+                                onSaveReadingPosition = { bookId, chapterName, hadithId, hadithNumber -> viewModel.saveHadithReadingPosition(bookId, chapterName, hadithId, hadithNumber) },
+                                onAddNote = { bookId, hadithId, note -> viewModel.addHadithNote(bookId, hadithId, note) },
+                                onShowPaywall = { viewModel.showPaywall(it) },
+                                onShowStatus = { viewModel.showStatus(it) }
+                            )
+                        }
+                    }
+                }
                 Screen.Hadith -> HadithScreen(
                     uiState = uiState,
                     onToggleBookmark = { type, ref, sec, title, sub ->
