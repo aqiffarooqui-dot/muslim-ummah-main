@@ -583,7 +583,7 @@ fun AdminScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text("Control availability across the app", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Enable, disable, mark Coming Soon, or completely hide each capability from the user app. Hidden items remain in this admin list and can be restored anytime.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 18.sp)
                 Spacer(modifier = Modifier.height(10.dp))
                 appFeatures.forEach { feature ->
                     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = CardDefaults.outlinedCardBorder()) {
@@ -594,15 +594,31 @@ fun AdminScreen(
                             Spacer(modifier = Modifier.height(9.dp))
                             Text("Current: ${feature.status.name.replace('_', ' ')}", style = MaterialTheme.typography.labelMedium, color = if (feature.status == FeatureStatus.ENABLED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary)
                             Spacer(modifier = Modifier.height(7.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                listOf(FeatureStatus.ENABLED, FeatureStatus.DISABLED, FeatureStatus.COMING_SOON).forEach { status ->
-                                    val label = when (status) { FeatureStatus.ENABLED -> "Enable"; FeatureStatus.DISABLED -> "Disable"; FeatureStatus.COMING_SOON -> "Coming Soon" }
-                                    if (feature.status == status) {
-                                        FilledTonalButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp), modifier = Modifier.weight(1f)) { Text(label, fontSize = 12.sp) }
-                                    } else {
-                                        OutlinedButton(onClick = { onFeatureStatusChange(feature.id, status) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp), modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                            listOf(
+                                listOf(FeatureStatus.ENABLED, FeatureStatus.DISABLED),
+                                listOf(FeatureStatus.COMING_SOON, FeatureStatus.HIDDEN)
+                            ).forEach { rowStatuses ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    rowStatuses.forEach { status ->
+                                        val label = when (status) {
+                                            FeatureStatus.ENABLED -> "Enable"
+                                            FeatureStatus.DISABLED -> "Disable"
+                                            FeatureStatus.COMING_SOON -> "Coming Soon"
+                                            FeatureStatus.HIDDEN -> "Remove from app"
+                                        }
+                                        val selected = feature.status == status
+                                        if (selected) {
+                                            FilledTonalButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp), modifier = Modifier.weight(1f)) {
+                                                Text(label, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                                            }
+                                        } else {
+                                            OutlinedButton(onClick = { onFeatureStatusChange(feature.id, status) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp), modifier = Modifier.weight(1f)) {
+                                                Text(label, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                                            }
+                                        }
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(6.dp))
                             }
                         }
                     }
