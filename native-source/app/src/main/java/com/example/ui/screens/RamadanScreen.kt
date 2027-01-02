@@ -284,13 +284,11 @@ fun RamadanScreen(
         if (selectedSection == 2) {
         item {
             SectionHeading("My fasting tracker", "Saved privately on this device. Mark a fast only after the day is complete.")
-            Card(shape = RoundedCornerShape(18.dp)) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), border = CardDefaults.outlinedCardBorder()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${completedFasts.size} of 30 fasts marked complete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    LinearProgressIndicator(
-                        progress = completedFasts.size / 30f,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    val fastProgress by androidx.compose.animation.core.animateFloatAsState(completedFasts.size / 30f, animationSpec = androidx.compose.animation.core.tween(600), label = "fasting_progress")
+                    LinearProgressIndicator(progress = { fastProgress }, modifier = Modifier.fillMaxWidth().height(8.dp), color = MaterialTheme.colorScheme.primary)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         IconButton(onClick = { selectedTrackerDay = (selectedTrackerDay - 1).coerceAtLeast(1) }) {
                             Icon(Icons.Default.ChevronLeft, contentDescription = "Previous day")
@@ -334,17 +332,24 @@ fun RamadanScreen(
                             Icon(Icons.Default.ChevronRight, contentDescription = "Next Ramadan day")
                         }
                     }
-                    dailyTasks.forEach { task ->
-                        val key = "$selectedTrackerDay:$task"
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = key in dailyTasksDone,
-                                onCheckedChange = { checked ->
-                                    if (checked) dailyTasksDone.add(key) else dailyTasksDone.remove(key)
-                                    prefs.edit().putStringSet("daily_tasks_done", dailyTasksDone.toSet()).apply()
+                    dailyTasks.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { task ->
+                                val key = "$selectedTrackerDay:$task"
+                                Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp), color = MaterialTheme.colorScheme.surface) {
+                                    Row(Modifier.padding(end = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = key in dailyTasksDone,
+                                            onCheckedChange = { checked ->
+                                                if (checked) dailyTasksDone.add(key) else dailyTasksDone.remove(key)
+                                                prefs.edit().putStringSet("daily_tasks_done", dailyTasksDone.toSet()).apply()
+                                            }
+                                        )
+                                        Text(task, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+                                    }
                                 }
-                            )
-                            Text(task, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                     Text(
