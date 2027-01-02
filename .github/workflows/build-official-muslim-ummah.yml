@@ -158,7 +158,7 @@ jobs:
               "whatsNew": [
                 "Hadith resume card is shown only while Hadith is enabled; Hadith remains in Islamic Essentials unless explicitly hidden by the admin.",
                 "Admin Capabilities now supports Enable, Disable, Coming Soon and Remove from app for individual feature flags; hidden features can be restored from Admin.",
-                "Added a compact animated solar-system view with a live local clock, year and an explicitly approximate orbital model, plus local weather and sunrise/sunset.",
+                "Replaced simulated solar motion with NASA/JPL Horizons Earth, Moon and Sun state vectors; positions update from current UTC time using JPL velocity data, with distances and Moon illumination.",
                 "Hijri calendar now explores 70 years ahead with Gregorian date pairing.",
                 "Ramadan dates and manual Suhoor/Iftar overrides can be managed in the Admin Console and sync to connected users.",
                 "Added Feedback & Support, admin acknowledgement/replies, an in-app notification centre, and updated About, Privacy and release notes.",
