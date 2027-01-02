@@ -149,7 +149,7 @@ fun MainAppScreen(
         return
     }
 
-    LaunchedEffect(uiState.currentUser?.uid) {
+    LaunchedEffect(uiState.currentUser?.uid, uiState.isAdmin) {
         // Firestore pricing reads require authentication; bind the live listener after sign-in.
         SubscriptionPricingManager.startListening()
         com.example.data.support.FeedbackManager.startListening(uiState.currentUser?.uid.orEmpty(), uiState.isAdmin)
@@ -238,7 +238,7 @@ fun MainAppScreen(
                                 contentDescription = screen.label
                             )
                         },
-                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) }) else null,
+                        label = if (isSelected) ({ Text(text = screen.label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }) else null,
                         alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = MaterialTheme.colorScheme.secondaryContainer
