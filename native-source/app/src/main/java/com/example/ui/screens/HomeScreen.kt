@@ -360,7 +360,21 @@ fun HomeScreen(
             }
         }
 
-        item { SkyGlobeCard(cityName = uiState.selectedCity.name, latitude = uiState.selectedCity.latitude, longitude = uiState.selectedCity.longitude, sunriseMillis = uiState.prayerTimes?.sunrise?.timeMillis, sunsetMillis = uiState.prayerTimes?.maghrib?.timeMillis, hijriDate = uiState.currentHijriDate.formatted) }
+        val earthSkyStatus = uiState.appFeatures.firstOrNull { it.id == "earth_sky" }?.status
+        if (earthSkyStatus != com.example.data.feature.FeatureStatus.HIDDEN) {
+            item {
+                if (earthSkyStatus == null || earthSkyStatus == com.example.data.feature.FeatureStatus.ENABLED) {
+                    SkyGlobeCard(cityName = uiState.selectedCity.name, latitude = uiState.selectedCity.latitude, longitude = uiState.selectedCity.longitude, sunriseMillis = uiState.prayerTimes?.sunrise?.timeMillis, sunsetMillis = uiState.prayerTimes?.maghrib?.timeMillis, hijriDate = uiState.currentHijriDate.formatted)
+                } else {
+                    Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text("Earth, Sun & Moon", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(if (earthSkyStatus == com.example.data.feature.FeatureStatus.COMING_SOON) "COMING SOON" else "TEMPORARILY UNAVAILABLE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                        }
+                    }
+                }
+            }
+        }
 
         // Continue Reading & AI Assistant Quick Card
         item {
