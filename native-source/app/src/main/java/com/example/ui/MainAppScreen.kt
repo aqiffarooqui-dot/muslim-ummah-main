@@ -311,7 +311,7 @@ fun MainAppScreen(
                     onOpenPaywall = { viewModel.showPaywall("Muslim Ummah Premium") },
                     onOpenAuth = { showAuthDialog = true },
                     onOpenNotifications = { currentScreen = Screen.Notifications },
-                    notificationCount = if (uiState.isAdmin) adminFeedback.count { it.status == "NEW" } else userFeedback.count { it.status != "NEW" }
+                    notificationCount = if (uiState.isAdmin) adminFeedback.count { it.status == "NEW" } else userFeedback.count { it.status != "NEW" } + if (activeAnnouncement?.isActive == true) 1 else 0
                 )
                 Screen.Quran -> Column(Modifier.fillMaxSize()) {
                     TabRow(selectedTabIndex = if (quranHadithTab == "quran") 0 else 1) {
