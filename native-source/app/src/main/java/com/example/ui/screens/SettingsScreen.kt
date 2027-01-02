@@ -487,27 +487,33 @@ fun SettingsScreen(
                 border = CardDefaults.outlinedCardBorder()
             ) {
                 Column {
-                    SettingsRowItem(
-                        title = "About Muslim Ummah",
-                        subtitle = "Developer Mohd Aqif Farooqui • Authentic Islamic companion",
-                        icon = Icons.Default.Info,
-                        onClick = { showAboutDialog = true }
-                    )
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRowItem(
-                        title = "Privacy Policy & Terms",
-                        subtitle = "Offline-first, zero tracking, secure data handling",
-                        icon = Icons.Default.Shield,
-                        onClick = { showPrivacyDialog = true }
-                    )
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsRowItem(
-                        title = "What's New",
-                        subtitle = "Latest release notes and feature changes",
-                        icon = Icons.Default.NewReleases,
-                        onClick = { showReleaseNotesDialog = true }
-                    )
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    if (uiState.appFeatures.firstOrNull { it.id == "about" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
+                        SettingsRowItem(
+                            title = "About Muslim Ummah",
+                            subtitle = "Developer and app information",
+                            icon = Icons.Default.Info,
+                            onClick = { showAboutDialog = true }
+                        )
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                    if (uiState.appFeatures.firstOrNull { it.id == "privacy_policy" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
+                        SettingsRowItem(
+                            title = "Privacy Policy & Terms",
+                            subtitle = "Privacy information and app terms",
+                            icon = Icons.Default.Shield,
+                            onClick = { showPrivacyDialog = true }
+                        )
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                    if (uiState.appFeatures.firstOrNull { it.id == "release_notes" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
+                        SettingsRowItem(
+                            title = "What's New",
+                            subtitle = "Latest release notes and feature changes",
+                            icon = Icons.Default.NewReleases,
+                            onClick = { showReleaseNotesDialog = true }
+                        )
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
                     SettingsRowItem(
                         title = "App Version",
                         subtitle = "Muslim Ummah v${BuildConfig.VERSION_NAME} (Beta / Early Access)",
