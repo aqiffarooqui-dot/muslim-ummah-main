@@ -141,7 +141,7 @@ fun MoreHubScreen(
                 }
 
         // 7. Ramadan & Qada Tracker
-        if (uiState.appFeatures.firstOrNull { it.id == "ramadan" }?.status != com.example.data.feature.FeatureStatus.HIDDEN || uiState.appFeatures.firstOrNull { it.id == "qada" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
+        if (uiState.appFeatures.firstOrNull { it.id == "ramadan" }?.status != com.example.data.feature.FeatureStatus.HIDDEN && uiState.appFeatures.firstOrNull { it.id == "qada" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
         item {
             MoreNavigationCard(
                 title = "Ramadan & Qada Tracker",
