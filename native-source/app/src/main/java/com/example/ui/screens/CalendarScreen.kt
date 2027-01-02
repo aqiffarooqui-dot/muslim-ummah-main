@@ -365,7 +365,7 @@ private fun IslamicEventCard(event: IslamicEvent) {
 private data class HijriCalendarCell(val hijriDay: Int, val gregorianDay: String)
 
 private fun buildHijriMonthCells(year: Int, month: Int): List<HijriCalendarCell?> {
-    val calendar = IslamicCalendar()
+    val calendar = IslamicCalendar(android.icu.util.TimeZone.getDefault(), Locale.getDefault())
     calendar.clear()
     calendar.set(year, month, 1)
     val leadingCells = (calendar.get(IcuCalendar.DAY_OF_WEEK) - IcuCalendar.SUNDAY).coerceIn(0, 6)
