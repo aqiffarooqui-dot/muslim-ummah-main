@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class FeatureStatus { ENABLED, DISABLED, COMING_SOON }
+enum class FeatureStatus { ENABLED, DISABLED, COMING_SOON, HIDDEN }
 
 data class AppFeature(
     val id: String,
@@ -35,8 +35,14 @@ object FeatureControlManager {
         AppFeature("ai", "Muslim Ummah AI", "Source-reviewed Islamic learning assistant", FeatureStatus.COMING_SOON),
         AppFeature("subscriptions", "Premium Plans", "Subscription and premium entitlements", FeatureStatus.ENABLED),
         AppFeature("settings", "Settings & Account", "Account preferences, themes and app settings", FeatureStatus.ENABLED),
-        AppFeature("announcements", "Announcements", "App-wide notices", FeatureStatus.ENABLED)
-    )
+        AppFeature("announcements", "Announcements", "App-wide notices", FeatureStatus.ENABLED),
+        AppFeature("earth_sky", "Earth, Sun & Moon", "Astronomical visualisation, weather and Earth imagery", FeatureStatus.ENABLED),
+        AppFeature("hadith_continue", "Home: Continue Hadith", "Resume the last Hadith reading position on Home", FeatureStatus.ENABLED),
+        AppFeature("daily_hadith", "Home: Daily Hadith", "Daily Hadith inspiration card on Home", FeatureStatus.ENABLED),
+        AppFeature("admin_console", "Admin Console", "Owner-only administration dashboard", FeatureStatus.ENABLED),
+        AppFeature("feedback", "Feedback & Support", "User feedback, issue reports and replies", FeatureStatus.ENABLED),
+        AppFeature("notifications", "Notification Centre", "In-app notifications and announcements", FeatureStatus.ENABLED),
+        AppFeature("about", "About & Release Notes", "App information, privacy and changelog", FeatureStatus.ENABLED)    )
     private val _features = MutableStateFlow(defaults)
     val features: StateFlow<List<AppFeature>> = _features.asStateFlow()
     private var listening = false
