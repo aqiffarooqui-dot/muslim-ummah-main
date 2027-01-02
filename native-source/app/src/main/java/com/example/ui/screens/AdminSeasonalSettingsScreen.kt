@@ -23,7 +23,6 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
     val scope = rememberCoroutineScope()
     var startDate by remember(config) { mutableStateOf(config.ramadanStartDate) }
     var dayCount by remember(config) { mutableStateOf(config.ramadanDayCount.toString()) }
-    var hijriAdjustment by remember(config) { mutableStateOf(config.hijriAdjustmentDays.toString()) }
     var timetableText by remember(config) {
         mutableStateOf(config.timetableOverrides.entries.joinToString("\n") { (date, times) -> "$date, ${times["sehri"].orEmpty()}, ${times["iftar"].orEmpty()}" })
     }
@@ -60,7 +59,6 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
                         singleLine = true
                     )
                     OutlinedTextField(value = dayCount, onValueChange = { dayCount = it.filter(Char::isDigit).take(2) }, label = { Text("Number of fasting days (29 or 30)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    OutlinedTextField(value = hijriAdjustment, onValueChange = { hijriAdjustment = it.filter { ch -> ch.isDigit() || ch == '-' }.take(2) }, label = { Text("Hijri date adjustment (-2 to +2 days)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 }
             }
         }
@@ -79,7 +77,6 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
                 onClick = {
                     if (busy) return@Button
                     val days = dayCount.toIntOrNull()
-                    val adjustment = hijriAdjustment.toIntOrNull()
                     val parsedStart = runCatching { if (startDate.isBlank()) null else LocalDate.parse(startDate.trim()) }.getOrNull()
                     val overrides = mutableMapOf<String, Map<String, String>>()
                     var invalidLine = false
@@ -88,7 +85,7 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
                         if (parts.size != 3 || runCatching { LocalDate.parse(parts[0]) }.isFailure) invalidLine = true
                         else overrides[parts[0]] = mapOf("sehri" to parts[1], "iftar" to parts[2])
                     }
-                    if ((startDate.isNotBlank() && parsedStart == null) || days == null || days !in 29..30 || adjustment == null || adjustment !in -2..2 || invalidLine) {
+                    if ((startDate.isNotBlank() && parsedStart == null) || days == null || days !in 29..30 || invalidLine) {
                         status = "Check the date, day count, Hijri adjustment and timetable line format."
                         return@Button
                     }
@@ -96,7 +93,7 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
                     status = null
                     scope.launch {
                         val result = SeasonalCalendarManager.publish(
-                            SeasonalCalendarConfig(startDate.trim(), days ?: 30, overrides, adjustment ?: 0)
+                            SeasonalCalendarConfig(startDate.trim(), days ?: 30, overrides)
                         )
                         busy = false
                         status = if (result.isSuccess) "Seasonal calendar published. Connected users will receive the updated data automatically." else result.exceptionOrNull()?.localizedMessage ?: "Could not publish seasonal settings."
