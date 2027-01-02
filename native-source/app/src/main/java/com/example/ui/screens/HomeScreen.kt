@@ -351,14 +351,14 @@ fun HomeScreen(
         item { SkyGlobeCard(cityName = uiState.selectedCity.name, latitude = uiState.selectedCity.latitude, longitude = uiState.selectedCity.longitude, sunriseMillis = uiState.prayerTimes?.sunrise?.timeMillis, sunsetMillis = uiState.prayerTimes?.maghrib?.timeMillis, hijriDate = uiState.currentHijriDate.formatted) }
 
         // Continue Reading & AI Assistant Quick Card
-        if (featureEnabled("ai") || featureEnabled("hadith")) item {
+        item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 6.dp)
             ) {
                 // Muslim Ummah AI Quick Banner
-                if (featureEnabled("ai")) Card(
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("ai_assistant") },
@@ -397,7 +397,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Continue Hadith
-                if (featureEnabled("hadith")) Card(
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("hadith") },
@@ -429,7 +429,7 @@ fun HomeScreen(
             }
         }
 
-        // Quick Navigation Grid — only enabled features are displayed.
+        // Islamic Essentials always lists every feature; status is shown on open.
         item {
             val actions = listOf(
                 Triple("qibla", "Qibla Compass", "${uiState.distanceToKaabaKm.toInt()} km to Kaaba") to Icons.Default.Explore,
@@ -437,17 +437,39 @@ fun HomeScreen(
                 Triple("tasbih", "Digital Tasbih", "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr") to Icons.Default.RadioButtonChecked,
                 Triple("duas", "Duas & Azkar", "Hisn al-Muslim") to Icons.Default.VolunteerActivism,
                 Triple("names", "99 Names", "Asma’ul Husna") to Icons.Default.Star,
-                Triple("hadith", "Hadith Books", "Bukhari, Muslim & Sunan") to Icons.Default.MenuBook,
-                Triple("qada", "Ramadan & Qada", "Suhoor, Iftar, Missed Salah") to Icons.Default.Restaurant
-            ).filter { featureEnabled(it.first.first) }
-            if (actions.isNotEmpty() || uiState.isAdmin) Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Triple("hadith", "Quran & Hadith", "Quran reading and Hadith library") to Icons.Default.MenuBook,
+                Triple("qada", "Ramadan & Qada", "Suhoor, Iftar, Missed Salah") to Icons.Default.Restaurant,
+                Triple("ai", "Muslim Ummah AI", "Islamic learning companion") to Icons.Default.AutoAwesome,
+                Triple("journey", "My Journey", "Your worship milestones") to Icons.Default.Timeline
+            )
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text("Islamic Essentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
                 actions.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         pair.forEach { (details, icon) ->
                             val (route, title, subtitle) = details
-                            QuickActionCard(title = title, subtitle = subtitle, icon = icon, accentColor = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f), onClick = { onNavigate(if (route == "qada") "fasting_qada" else route) })
+                            val featureId = when (route) { "qada" -> "qada"; "journey" -> "journey"; else -> route }
+                            val featureStatus = uiState.appFeatures.firstOrNull { it.id == featureId }?.status
+                            val statusLabel = when (featureStatus) {
+                                com.example.data.feature.FeatureStatus.COMING_SOON -> " • COMING SOON"
+                                com.example.data.feature.FeatureStatus.DISABLED -> " • TEMPORARILY UNAVAILABLE"
+                                else -> ""
+                            }
+                            val accent = when (route) {
+                                "qibla" -> Color(0xFF168B78)
+                                "calendar" -> Color(0xFF5C6BC0)
+                                "tasbih" -> Color(0xFF00897B)
+                                "duas" -> Color(0xFF8E44AD)
+                                "names" -> Color(0xFFE58A22)
+                                "hadith" -> Color(0xFF1976D2)
+                                "qada" -> Color(0xFF00897B)
+                                "ai" -> Color(0xFF7E57C2)
+                                else -> Color(0xFF388E3C)
+                            }
+                            QuickActionCard(title = title, subtitle = subtitle + statusLabel, icon = icon, accentColor = accent, modifier = Modifier.weight(1f), onClick = {
+                                onNavigate(when (route) { "qada" -> "fasting_qada"; "ai" -> "ai_assistant"; "journey" -> "my_journey"; else -> route })
+                            })
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -457,7 +479,7 @@ fun HomeScreen(
             }
         }
         // Daily Hadith Card (Prophetic Wisdom)
-        if (featureEnabled("hadith")) item {
+        item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
