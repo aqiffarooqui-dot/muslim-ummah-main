@@ -51,6 +51,9 @@ fun HomeScreen(
     var showCityDialog by remember { mutableStateOf(false) }
 
     val prayersList = uiState.prayerTimes?.allList ?: emptyList()
+    val featureEnabled: (String) -> Boolean = { id -> uiState.appFeatures.firstOrNull { it.id == id }?.status == com.example.data.feature.FeatureStatus.ENABLED }
+    var trackerNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { trackerNow = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000L) } }
     val todayFormatted = remember {
         SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date())
     }
@@ -345,15 +348,17 @@ fun HomeScreen(
             }
         }
 
+        item { SkyGlobeCard(cityName = uiState.selectedCity.name, latitude = uiState.selectedCity.latitude, longitude = uiState.selectedCity.longitude, sunriseMillis = uiState.prayerTimes?.sunrise?.timeMillis, sunsetMillis = uiState.prayerTimes?.maghrib?.timeMillis, hijriDate = uiState.currentHijriDate.formatted) }
+
         // Continue Reading & AI Assistant Quick Card
-        item {
+        if (featureEnabled("ai") || featureEnabled("hadith")) item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 6.dp)
             ) {
                 // Muslim Ummah AI Quick Banner
-                Card(
+                if (featureEnabled("ai")) Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("ai_assistant") },
@@ -392,7 +397,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Continue Hadith
-                Card(
+                if (featureEnabled("hadith")) Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigate("hadith") },
@@ -424,131 +429,35 @@ fun HomeScreen(
             }
         }
 
-        // Quick Navigation Grid
+        // Quick Navigation Grid — only enabled features are displayed.
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-            ) {
-                Text(
-                    text = "Islamic Essentials",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Qibla Compass",
-                        subtitle = "${uiState.distanceToKaabaKm.toInt()} km to Kaaba",
-                        icon = Icons.Default.Explore,
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("qibla") }
-                    )
-                    QuickActionCard(
-                        title = "Hijri Calendar",
-                        subtitle = "Islamic dates & events",
-                        icon = Icons.Default.CalendarMonth,
-                        accentColor = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("calendar") }
-                    )
+            val actions = listOf(
+                Triple("qibla", "Qibla Compass", "${uiState.distanceToKaabaKm.toInt()} km to Kaaba") to Icons.Default.Explore,
+                Triple("calendar", "Hijri Calendar", "Islamic dates & events") to Icons.Default.CalendarMonth,
+                Triple("tasbih", "Digital Tasbih", "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr") to Icons.Default.RadioButtonChecked,
+                Triple("duas", "Duas & Azkar", "Hisn al-Muslim") to Icons.Default.VolunteerActivism,
+                Triple("names", "99 Names", "Asma’ul Husna") to Icons.Default.Star,
+                Triple("hadith", "Hadith Books", "Bukhari, Muslim & Sunan") to Icons.Default.MenuBook,
+                Triple("qada", "Ramadan & Qada", "Suhoor, Iftar, Missed Salah") to Icons.Default.Restaurant
+            ).filter { featureEnabled(it.first.first) }
+            if (actions.isNotEmpty() || uiState.isAdmin) Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Text("Islamic Essentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                actions.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { (details, icon) ->
+                            val (route, title, subtitle) = details
+                            QuickActionCard(title = title, subtitle = subtitle, icon = icon, accentColor = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f), onClick = { onNavigate(if (route == "qada") "fasting_qada" else route) })
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(10.dp))
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Digital Tasbih",
-                        subtitle = "${uiState.tasbihCount}/${uiState.tasbihTarget} Dhikr",
-                        icon = Icons.Default.RadioButtonChecked,
-                        accentColor = Color(0xFF00897B),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("tasbih") }
-                    )
-                    QuickActionCard(
-                        title = "Duas & Azkar",
-                        subtitle = "Hisn al-Muslim",
-                        icon = Icons.Default.VolunteerActivism,
-                        accentColor = Color(0xFF5E35B1),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("duas") }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "99 Names",
-                        subtitle = "Asma'ul Husna",
-                        icon = Icons.Default.Star,
-                        accentColor = Color(0xFFE65100),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("names") }
-                    )
-                    QuickActionCard(
-                        title = "Calendar",
-                        subtitle = "Hijri & Holidays",
-                        icon = Icons.Default.CalendarMonth,
-                        accentColor = Color(0xFF0277BD),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("calendar") }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = "Hadith Books",
-                        subtitle = "Bukhari, Muslim & Sunan",
-                        icon = Icons.Default.MenuBook,
-                        accentColor = Color(0xFF00796B),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("hadith") }
-                    )
-                    QuickActionCard(
-                        title = "Ramadan & Qada",
-                        subtitle = "Suhoor, Iftar, Missed Salah",
-                        icon = Icons.Default.Restaurant,
-                        accentColor = Color(0xFFD84315),
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate("fasting_qada") }
-                    )
-                }
-
-                if (uiState.isAdmin) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    QuickActionCard(
-                        title = "👑 Super Admin Console",
-                        subtitle = "Manage Users, Subscriptions & Analytics",
-                        icon = Icons.Default.AdminPanelSettings,
-                        accentColor = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { onNavigate("admin") }
-                    )
-                }
+                if (uiState.isAdmin) QuickActionCard(title = "👑 Super Admin Console", subtitle = "Manage Users, Subscriptions & Analytics", icon = Icons.Default.AdminPanelSettings, accentColor = MaterialTheme.colorScheme.secondary, modifier = Modifier.fillMaxWidth(), onClick = { onNavigate("admin") })
             }
         }
-
         // Daily Hadith Card (Prophetic Wisdom)
-        item {
+        if (featureEnabled("hadith")) item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
