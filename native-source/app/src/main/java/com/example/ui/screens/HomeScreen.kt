@@ -527,82 +527,38 @@ fun HomeScreen(
             }
         }
 
-        // Today's Prayer Checklist / Tracker
+        // Daily prayer tracker with elapsed unchecked prayers clearly marked as missed.
         item {
             val tracker = uiState.prayerTracker
-            val completedCount = listOf(
-                tracker.fajrDone,
-                tracker.dhuhrDone,
-                tracker.asrDone,
-                tracker.maghribDone,
-                tracker.ishaDone
-            ).count { it }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-                    .testTag("prayer_tracker_card"),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = CardDefaults.outlinedCardBorder()
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "Daily Prayer Tracker",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "$completedCount of 5 prayers completed",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+            val entries = listOf(
+                Triple("Fajr", "الفجر", uiState.prayerTimes?.fajr?.timeMillis ?: 0L) to tracker.fajrDone,
+                Triple("Dhuhr", "الظهر", uiState.prayerTimes?.dhuhr?.timeMillis ?: 0L) to tracker.dhuhrDone,
+                Triple("Asr", "العصر", uiState.prayerTimes?.asr?.timeMillis ?: 0L) to tracker.asrDone,
+                Triple("Maghrib", "المغرب", uiState.prayerTimes?.maghrib?.timeMillis ?: 0L) to tracker.maghribDone,
+                Triple("Isha", "العشاء", uiState.prayerTimes?.isha?.timeMillis ?: 0L) to tracker.ishaDone
+            )
+            val completed = entries.count { it.second }
+            val missed = entries.count { !it.second && it.first.third > 0L && trackerNow > it.first.third }
+            val progress by androidx.compose.animation.core.animateFloatAsState(completed / 5f, animationSpec = androidx.compose.animation.core.tween(650), label = "daily_prayer_progress")
+            Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("prayer_tracker_card"), shape = RoundedCornerShape(24.dp), border = CardDefaults.outlinedCardBorder()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Daily Prayer Tracker", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("$completed of 5 completed • $missed missed", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "${(completedCount * 20)}%",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(48.dp)) {
+                            Box(contentAlignment = Alignment.Center) { Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    PrayerCheckItem("Fajr", "الفجر", uiState.prayerTimes?.fajr?.timeString ?: "05:00 AM", tracker.fajrDone) {
-                        onTogglePrayer("Fajr")
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape))
+                    entries.forEach { (prayer, done) ->
+                        val (name, arabic, timeMillis) = prayer
+                        val missedPrayer = !done && timeMillis > 0L && trackerNow > timeMillis
+                        val time = uiState.prayerTimes?.allList?.firstOrNull { it.name.equals(name, true) }?.timeString ?: "—"
+                        PrayerCheckItem(name, arabic, time, done, if (done) "COMPLETED" else if (missedPrayer) "MISSED" else "UPCOMING") { onTogglePrayer(name) }
                     }
-                    PrayerCheckItem("Dhuhr", "الظهر", uiState.prayerTimes?.dhuhr?.timeString ?: "12:15 PM", tracker.dhuhrDone) {
-                        onTogglePrayer("Dhuhr")
-                    }
-                    PrayerCheckItem("Asr", "العصر", uiState.prayerTimes?.asr?.timeString ?: "03:45 PM", tracker.asrDone) {
-                        onTogglePrayer("Asr")
-                    }
-                    PrayerCheckItem("Maghrib", "المغرب", uiState.prayerTimes?.maghrib?.timeString ?: "06:20 PM", tracker.maghribDone) {
-                        onTogglePrayer("Maghrib")
-                    }
-                    PrayerCheckItem("Isha", "العشاء", uiState.prayerTimes?.isha?.timeString ?: "07:50 PM", tracker.ishaDone) {
-                        onTogglePrayer("Isha")
-                    }
+                    Text("Unchecked prayers automatically show as missed after their time passes. You can still update the tracker manually.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -805,6 +761,7 @@ private fun PrayerCheckItem(
     arabic: String,
     time: String,
     isDone: Boolean,
+    status: String,
     onToggle: () -> Unit
 ) {
     Row(
@@ -836,11 +793,15 @@ private fun PrayerCheckItem(
             }
         }
 
-        Text(
-            text = arabic,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
-        )
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = arabic, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Surface(
+                shape = RoundedCornerShape(7.dp),
+                color = when (status) { "COMPLETED" -> Color(0xFFDCF4E8); "MISSED" -> Color(0xFFFFE3E0); else -> MaterialTheme.colorScheme.surfaceVariant }
+            ) {
+                Text(status, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    color = when (status) { "COMPLETED" -> Color(0xFF176B45); "MISSED" -> Color(0xFFB3261E); else -> MaterialTheme.colorScheme.onSurfaceVariant })
+            }
+        }
     }
 }
