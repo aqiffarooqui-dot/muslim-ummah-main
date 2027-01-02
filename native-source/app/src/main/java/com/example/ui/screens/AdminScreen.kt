@@ -48,6 +48,7 @@ fun AdminScreen(
     onPublishPricing: (List<SubscriptionPlanConfig>) -> Unit,
     onCalculateSuggestions: (basePlanId: String, basePrice: Int) -> Map<String, Int> = { id, p -> com.example.data.subscription.SubscriptionPricingManager.calculateSuggestedPrices(id, p) },
     onManageAnnouncements: () -> Unit = {},
+    onManageSeasonalSettings: () -> Unit = {},
     onReleaseUpdate: () -> Unit = {},
     appFeatures: List<AppFeature> = emptyList(),
     onFeatureStatusChange: (String, FeatureStatus) -> Unit = { _, _ -> },
@@ -169,6 +170,16 @@ fun AdminScreen(
                 Icon(Icons.Default.Campaign, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Publish App Announcement")
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onManageSeasonalSettings,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.CalendarMonth, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Seasonal & Ramadan Settings")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
