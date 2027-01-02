@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +97,10 @@ fun SkyGlobeCard(
         else -> "Waning crescent"
     }
     val moonDay = moonAge.toInt() + 1
+    val sunDirection = if (!isDay) "Below horizon" else {
+        val fraction = if (sunriseMillis != null && sunsetMillis != null && sunsetMillis > sunriseMillis) ((now - sunriseMillis).toFloat() / (sunsetMillis - sunriseMillis)).coerceIn(0f, 1f) else 0.5f
+        when { fraction < 0.22f -> "East / ESE"; fraction < 0.42f -> "South-East"; fraction < 0.62f -> "South"; fraction < 0.82f -> "South-West"; else -> "West / WSW" }
+    }
     val transition = rememberInfiniteTransition(label = "earth_rotation")
     val rotation by transition.animateFloat(
         initialValue = -12f,
@@ -129,6 +135,27 @@ fun SkyGlobeCard(
                     Box(Modifier.size(132.dp).rotate(rotation).graphicsLayer { rotationY = rotation * 1.7f }.clip(CircleShape).background(
                         Brush.radialGradient(listOf(Color(0xFF8CE0C0), Color(0xFF168B78), Color(0xFF073E50)))
                     ))
+                    Canvas(Modifier.size(132.dp).clip(CircleShape)) {
+                        val landColor = Color(0xFFB6D89A).copy(alpha = 0.82f)
+                        val continentOne = Path().apply {
+                            moveTo(size.width * 0.16f, size.height * 0.25f)
+                            cubicTo(size.width * 0.28f, size.height * 0.12f, size.width * 0.42f, size.height * 0.22f, size.width * 0.39f, size.height * 0.36f)
+                            lineTo(size.width * 0.31f, size.height * 0.45f)
+                            lineTo(size.width * 0.28f, size.height * 0.62f)
+                            lineTo(size.width * 0.19f, size.height * 0.48f)
+                            close()
+                        }
+                        val continentTwo = Path().apply {
+                            moveTo(size.width * 0.53f, size.height * 0.20f)
+                            cubicTo(size.width * 0.72f, size.height * 0.12f, size.width * 0.88f, size.height * 0.29f, size.width * 0.79f, size.height * 0.43f)
+                            lineTo(size.width * 0.69f, size.height * 0.48f)
+                            lineTo(size.width * 0.65f, size.height * 0.70f)
+                            lineTo(size.width * 0.54f, size.height * 0.55f)
+                            close()
+                        }
+                        drawPath(continentOne, landColor)
+                        drawPath(continentTwo, landColor)
+                    }
                     Box(Modifier.size(132.dp).clip(CircleShape).background(
                         Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF061522).copy(alpha = 0.72f)))
                     ))
@@ -138,7 +165,7 @@ fun SkyGlobeCard(
                     Box(Modifier.offset(x = 65.dp, y = (-48).dp).size(33.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFFFF1A8), Color(0xFFFF9E43)))))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SkyFact(Icons.Default.WbSunny, "Sun", if (isDay) "Above horizon" else "Below horizon", Color(0xFFFFC66D))
+                    SkyFact(Icons.Default.WbSunny, "Sun", sunDirection, Color(0xFFFFC66D))
                     SkyFact(Icons.Default.NightsStay, "Moon", "$moonPhase • Day $moonDay", Color(0xFFC9D8FF))
                     SkyFact(Icons.Default.Cloud, "Weather", weather?.temperature ?: if (weatherUnavailable) "Unavailable" else "Loading…", Color(0xFF8BD7E8))
                     if (weather != null) {
