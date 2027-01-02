@@ -86,7 +86,7 @@ fun AdminSeasonalSettingsScreen(uiState: MuslimUiState, modifier: Modifier = Mod
                         else overrides[parts[0]] = mapOf("sehri" to parts[1], "iftar" to parts[2])
                     }
                     if ((startDate.isNotBlank() && parsedStart == null) || days == null || days !in 29..30 || invalidLine) {
-                        status = "Check the date, day count, Hijri adjustment and timetable line format."
+                        status = "Check the date, 29/30-day count and timetable line format."
                         return@Button
                     }
                     busy = true
