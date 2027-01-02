@@ -1,11 +1,14 @@
 {
   "channel": "preview",
-  "latestVersion": "1.0.9",
-  "latestVersionCode": 10,
-  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.0.9-beta.100/app-release.apk",
+  "latestVersion": "1.1.0",
+  "latestVersionCode": 11,
+  "downloadUrl": "https://github.com/aqiffarooqui-dot/muslim-ummah-main/releases/download/native-v1.1.0-beta.101/app-release.apk",
   "isMandatory": false,
   "whatsNew": [
-    "Beta preview for owner testing before public release.",
-    "Please verify sign-in, feature controls, permissions and notifications."
+    "Premium animated Earth, Sun, Moon and live local weather dashboard.",
+    "Daily prayer tracker now shows missed prayers when left unmarked after prayer time.",
+    "Home shortcuts hide automatically when a feature is disabled or coming soon.",
+    "Integrated Hijri lunar calendar and compact Ramadan timetable, tracker, duas and zakat UI.",
+    "Early Access preview: please report any issues before public release."
   ]
 }
