@@ -42,7 +42,9 @@ object FeatureControlManager {
         AppFeature("admin_console", "Admin Console", "Owner-only administration dashboard", FeatureStatus.ENABLED),
         AppFeature("feedback", "Feedback & Support", "User feedback, issue reports and replies", FeatureStatus.ENABLED),
         AppFeature("notifications", "Notification Centre", "In-app notifications and announcements", FeatureStatus.ENABLED),
-        AppFeature("about", "About & Release Notes", "App information, privacy and changelog", FeatureStatus.ENABLED)    )
+        AppFeature("about", "About Muslim Ummah", "Developer and app information screen", FeatureStatus.ENABLED),
+        AppFeature("privacy_policy", "Privacy Policy & Terms", "Privacy information and app terms", FeatureStatus.ENABLED),
+        AppFeature("release_notes", "What's New", "Release notes and feature changes", FeatureStatus.ENABLED)    )
     private val _features = MutableStateFlow(defaults)
     val features: StateFlow<List<AppFeature>> = _features.asStateFlow()
     private var listening = false
