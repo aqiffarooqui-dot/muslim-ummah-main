@@ -131,6 +131,7 @@ fun HomeScreen(
 
                     // Account, notifications and location
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (uiState.appFeatures.firstOrNull { it.id == "notifications" }?.status != com.example.data.feature.FeatureStatus.HIDDEN) {
                         Box {
                             IconButton(onClick = onOpenNotifications, modifier = Modifier.size(42.dp)) {
                                 Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = MaterialTheme.colorScheme.primary)
@@ -142,6 +143,8 @@ fun HomeScreen(
                                 )
                             }
                         }
+                        }
+
                         Surface(
                             onClick = onOpenAuth,
                             shape = CircleShape,
