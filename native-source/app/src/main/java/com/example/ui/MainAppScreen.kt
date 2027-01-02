@@ -70,6 +70,7 @@ fun MainAppScreen(
     val activeAnnouncement by com.example.data.announcement.AnnouncementManager.activeAnnouncement.collectAsStateWithLifecycle()
 
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var quranHadithTab by remember { mutableStateOf("quran") }
     var showAuthDialog by remember { mutableStateOf(false) }
     var showStartupAnnouncement by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -177,7 +178,7 @@ fun MainAppScreen(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Hadith, Screen.Prayer, Screen.More)
+            val primaryScreens = listOf(Screen.Home, Screen.Ramadan, Screen.Quran, Screen.Prayer, Screen.More, Screen.Settings)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -211,13 +212,15 @@ fun MainAppScreen(
                             Screen.FastingQada
                         )
                         Screen.Ramadan -> currentScreen == Screen.Ramadan
+                        Screen.Quran -> currentScreen == Screen.Quran || currentScreen == Screen.Hadith
+                        Screen.Settings -> currentScreen == Screen.Settings
                         Screen.Prayer -> currentScreen in listOf(Screen.Prayer, Screen.Qibla)
                         else -> currentScreen == screen
                     }
 
                     NavigationBarItem(
                         selected = isSelected,
-                        onClick = { currentScreen = screen },
+                        onClick = { if (screen == Screen.Quran) { quranHadithTab = "quran"; currentScreen = Screen.Quran } else currentScreen = screen },
                         icon = {
                             Icon(
                                 imageVector = if (isSelected) screen.selectedIcon else screen.unselectedIcon,
@@ -244,7 +247,7 @@ fun MainAppScreen(
             val controlledId = when (screen) {
                 Screen.Home -> "home"
                 Screen.Settings -> "settings"
-                Screen.Quran -> "quran"
+                Screen.Quran -> if (quranHadithTab == "quran") "quran" else "hadith"
                 Screen.Hadith -> "hadith"
                 Screen.Prayer -> "prayer_times"
                 Screen.Qibla -> "qibla"
@@ -269,9 +272,9 @@ fun MainAppScreen(
                     onNavigate = { route ->
                         currentScreen = when (route) {
                             "qibla" -> Screen.Qibla
-                            "quran" -> Screen.Quran
+                            "quran" -> { quranHadithTab = "quran"; Screen.Quran }
                             "tasbih" -> Screen.Tasbih
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             "duas" -> Screen.Duas
                             "names" -> Screen.NamesOfAllah
                             "calendar" -> Screen.Calendar
@@ -334,7 +337,7 @@ fun MainAppScreen(
                             "admin" -> Screen.Admin
                             "fasting_qada" -> Screen.FastingQada
                             "qibla" -> Screen.Qibla
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             else -> Screen.Home
                         }
                     },
@@ -348,9 +351,9 @@ fun MainAppScreen(
                     khatamProgress = uiState.khatamProgress,
                     onNavigate = { route ->
                         currentScreen = when (route) {
-                            "quran" -> Screen.Quran
+                            "quran" -> { quranHadithTab = "quran"; Screen.Quran }
                             "tasbih" -> Screen.Tasbih
-                            "hadith" -> Screen.Hadith
+                            "hadith" -> { quranHadithTab = "hadith"; Screen.Quran }
                             else -> Screen.Home
                         }
                     }
