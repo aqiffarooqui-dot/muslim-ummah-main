@@ -217,10 +217,11 @@ fun RamadanScreen(
                             Text(it, modifier = Modifier.weight(1f), color = Color(0xFF9EDBCB), style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Bold)
                         }
                     }
-                    (0 until 5).forEach { week ->
+                    val firstWeekdayOffset = ((todayGregorian.dayOfWeek.value - hijri.day) % 7 + 7) % 7
+                    (0 until 6).forEach { week ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            (1..7).forEach { weekday ->
-                                val day = week * 7 + weekday
+                            (0..6).forEach { weekday ->
+                                val day = week * 7 + weekday - firstWeekdayOffset + 1
                                 val isToday = day == hijri.day
                                 Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
                                     if (day <= monthDays) Surface(
